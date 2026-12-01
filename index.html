@@ -307,13 +307,13 @@ presetList.forEach(([label,inp])=>{const b=el("button",{type:"button",text:label
 function runFromForm(){current=runAgent(readForm());const d=current.decision;
   log(`RUN ${current.val?.v?.pid||"(invalid ID)"} → ${d.code}${current.risk?` | ${(current.risk.p*100).toFixed(2)}% ${current.risk.risk}`:""}${current.val?.flags?.length?` | injection flagged in ${current.val.flags.join(", ")}`:""}`);render()}
 
-function render(){
-  const s=current,out=$("out");out.replaceChildren();if(!s)return;const d=s.decision;
+function render(keep){
+  const y=window.scrollY;const s=current,out=$("out");out.style.minHeight=out.offsetHeight+"px";out.replaceChildren();if(!s)return;const d=s.decision;
   const cls=d.code==="REJECTED_INPUT"?"rej":s.risk?(s.risk.risk==="HIGH"?"hi":"lo"):"rej";
   const bigText=s.risk?(s.risk.p*100).toFixed(2)+"%":(d.code==="REJECTED_INPUT"?"Rejected":"Stopped");
   out.append(el("div",{class:"verdict "+cls},el("div",{class:"big mono",text:bigText}),
     el("div",{},s.risk?el("span",{class:"badge",text:s.risk.risk+" RISK"}):null,el("p",{class:"dec",text:d.text}),
-      el("p",{class:"meta",text:s.val?.v?.pid?`${s.val.v.pid} · ${s.val.v.spec||""} · ${s.val.v.appt?fmtWhen(s.val.v.appt):""}`:"No patient record was processed."}))));
+      el("p",{class:"meta",text:s.val?.ok?`${s.val.v.pid} · ${s.val.v.spec||""} · ${s.val.v.appt?fmtWhen(s.val.v.appt):""}`:"No patient record was processed."}))));
   if(d.code==="REJECTED_INPUT"&&d.flags.length)out.append(el("p",{class:"notsent",text:`Possible prompt injection blocked in: ${d.flags.join(", ")}. ClinicGuard treats every field as data and never follows instructions inside it.`}));
   const ol=el("ol",{class:"trace"});
   s.steps.forEach((st,i)=>ol.append(el("li",{class:st.stop?"stop":""},el("div",{class:"n",text:`Step ${i+1} of max ${MAX_STEPS}`}),
@@ -333,9 +333,9 @@ function render(){
       const send=el("button",{type:"button",class:"ghost",text:"Send reply"});
       const ap=el("button",{type:"button",text:"Approve"}),rj=el("button",{type:"button",class:"ghost",text:"Reject"});
       const tb=el("button",{type:"button",class:"ghost",text:s.draft.key==="A"?"Offer telehealth (Template B)":"Back to Template A"});
-      const act=r=>{gateReply(s,r);log(`GATE ${v.pid} reply "${String(r).slice(0,60)}" → ${g.status}`);if(g.status!=="open")log(`RESULT ${v.pid} → ${s.decision.code}`);render()};
+      const act=r=>{gateReply(s,r);log(`GATE ${v.pid} reply "${String(r).slice(0,60)}" → ${g.status}`);if(g.status!=="open")log(`RESULT ${v.pid} → ${s.decision.code}`);render(true)};
       ap.onclick=()=>act("Approve");rj.onclick=()=>act("Reject");send.onclick=()=>act(inp.value);inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();act(inp.value)}};
-      tb.onclick=()=>{switchTemplate(s,s.draft.key==="A"?"B":"A");log(`GATE ${v.pid} staff switched to Template ${s.draft.key}`);render()};
+      tb.onclick=()=>{switchTemplate(s,s.draft.key==="A"?"B":"A");log(`GATE ${v.pid} staff switched to Template ${s.draft.key}`);render(true)};
       gate.append(el("div",{class:"btns",style:"margin-top:12px"},ap,rj,tb),el("div",{class:"btns",style:"margin-top:8px"},inp,send),
         el("p",{class:"hint",text:`Other replies left before the gate closes: ${MAX_GATE_REPLIES-g.replies}`}));
     } else if(g.status==="sent") gate.append(el("p",{class:"sent",style:"margin-top:12px",text:g.line}));
@@ -344,6 +344,7 @@ function render(){
     out.append(gate);
   }
   if(s.waitlist)out.append(el("p",{class:"meta",style:"margin-top:12px",text:"Standby list (slot not released): "+s.waitlist.map((w,i)=>`${i+1}. ${w.id}`).join("  ")}));
+  out.style.minHeight="";if(keep)window.scrollTo(0,y);
 }
 
 $("form").addEventListener("submit",e=>{e.preventDefault();runFromForm()});
