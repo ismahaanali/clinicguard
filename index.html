@@ -238,6 +238,12 @@ button{border-radius:12px;min-height:48px;padding:11px 20px;font-size:16px}
 .chips button{border-radius:10px;font-size:14px;min-height:40px}
 .paper{font-size:15.5px}
 footer{font-size:14px}
+.grid{grid-template-columns:minmax(0,3.1fr) minmax(0,5fr) minmax(0,3.3fr);grid-template-areas:"board spot intake"}
+.board-card{grid-area:board}#spot{grid-area:spot}.intake{grid-area:intake}
+@media(max-width:1280px){.grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"board spot" "intake spot"}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "spot" "intake"}}
+.intake .presets{margin:16px 0 0}.intake .mb .b-lav{flex:1 1 160px}
+.intake.flash{box-shadow:0 0 0 3px var(--lavln)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -260,7 +266,6 @@ footer{font-size:14px}
       <div class="stat s1"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div><small>Appointments today</small><b id="stA">0</b></div></div>
       <div class="stat s2"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><div><small>High risk</small><b id="stH">0</b></div></div>
       <div class="stat s3"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span><div><small>Messages approved</small><b id="stS">0</b></div></div>
-      <button class="b-lav" id="addBtn" type="button">+ Add a patient</button>
     </div>
   </div>
 </header>
@@ -278,7 +283,7 @@ footer{font-size:14px}
   <div class="gfacts"><div><small>First visit</small><b id="gNext">–</b></div><div><small>Standby list</small><b>3 waiting</b></div><div><small>Reminders waiting</small><b id="gWait">–</b></div></div>
 </section>
 <div class="grid">
-  <section class="card" aria-labelledby="hS">
+  <section class="card board-card" aria-labelledby="hS">
     <h2 id="hS">Today's schedule</h2>
     <p class="sub">Click a patient to open Guardy's spotlight, or scan the whole day at once.</p>
     <button class="b-mint" id="scanBtn" type="button">Scan today's schedule</button>
@@ -287,6 +292,37 @@ footer{font-size:14px}
   <section class="card" id="spot" aria-labelledby="hP" aria-live="polite">
     <h2 id="hP" class="sr">Patient spotlight</h2>
     <div id="spotIn"></div>
+  </section>
+  <section class="card intake" id="intake" aria-labelledby="hI">
+    <h2 id="hI">Appointment intake</h2>
+    <p class="sub">Enter a visit and Guardy checks every field before it acts.</p>
+    <div id="mOut"></div>
+    <form id="form" novalidate autocomplete="off">
+      <div class="r2">
+        <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">P followed by 3 numbers</div></div>
+        <div class="f"><label for="age">Patient age</label><input id="age" placeholder="e.g. 27" inputmode="numeric" maxlength="200"></div>
+      </div>
+      <div class="f"><label for="spec">Specialty</label><input id="spec" placeholder="Primary Care, Dermatology or Cardiology" list="specs" maxlength="200"><datalist id="specs"><option>Primary Care</option><option>Dermatology</option><option>Cardiology</option></datalist></div>
+      <div class="r2">
+        <div class="f"><label for="apptD">Appointment date</label><input id="apptD" type="date"></div>
+        <div class="f"><label for="apptT">Appointment time</label><input id="apptT" type="time" value="09:00"></div>
+      </div>
+      <div class="f"><label for="book">Booking date</label><input id="book" type="date"></div>
+      <div class="r2">
+        <div class="f"><label for="ns">Prior no-shows</label><input id="ns" placeholder="e.g. 2" inputmode="numeric" maxlength="200"></div>
+        <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option value="" selected disabled>Choose…</option><option>No</option><option>Yes</option></select></div>
+      </div>
+      <div class="r2">
+        <div class="f"><label for="ch">Contact channel</label><select id="ch"><option value="" selected disabled>Choose…</option><option>SMS</option><option>Call</option></select></div>
+        <div class="f"><label for="con">Consent to contact?</label><select id="con"><option value="" selected disabled>Choose…</option><option>Yes</option><option>No</option></select></div>
+      </div>
+      <div class="mb"><button class="b-lav" type="submit" id="run">Run ClinicGuard</button><button class="b-gray" type="button" id="clr">Clear form</button></div>
+    </form>
+    <div class="presets">
+      <p>Try an example</p><div class="chips" id="exChips"></div>
+      <p class="hk">Security tests: try to trick Guardy</p><div class="chips red" id="hkChips"></div>
+    </div>
+    
   </section>
 </div>
 
@@ -308,37 +344,6 @@ footer{font-size:14px}
 </div>
 <footer>ClinicGuard · built by Ismahaan Ali · demo with made-up patients; no real messages are sent · scheduling support only, not medical advice.</footer>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="hM">
-  <div class="modal">
-    <div class="mh"><div><h2 id="hM">Add a patient</h2><p class="sub" style="margin:2px 0 0">Enter a visit, or try to trick Guardy.</p></div><button class="x" id="xBtn" type="button" aria-label="Close">×</button></div>
-    <div class="presets">
-      <p>Try an example</p><div class="chips" id="exChips"></div>
-      <p class="hk">Security tests: try to trick Guardy</p><div class="chips red" id="hkChips"></div>
-    </div>
-    <div id="mOut"></div>
-    <form id="form" novalidate autocomplete="off">
-      <div class="r2">
-        <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">P followed by 3 numbers</div></div>
-        <div class="f"><label for="age">Patient age</label><input id="age" placeholder="e.g. 27" inputmode="numeric" maxlength="200"></div>
-      </div>
-      <div class="f"><label for="spec">Specialty</label><input id="spec" placeholder="Primary Care, Dermatology or Cardiology" list="specs" maxlength="200"><datalist id="specs"><option>Primary Care</option><option>Dermatology</option><option>Cardiology</option></datalist></div>
-      <div class="r3">
-        <div class="f"><label for="apptD">Appointment date</label><input id="apptD" type="date"></div>
-        <div class="f"><label for="apptT">Appointment time</label><input id="apptT" type="time" value="09:00"></div>
-        <div class="f"><label for="book">Booking date</label><input id="book" type="date"></div>
-      </div>
-      <div class="r2">
-        <div class="f"><label for="ns">Prior no-shows</label><input id="ns" placeholder="e.g. 2" inputmode="numeric" maxlength="200"></div>
-        <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option value="" selected disabled>Choose…</option><option>No</option><option>Yes</option></select></div>
-      </div>
-      <div class="r2">
-        <div class="f"><label for="ch">Contact channel</label><select id="ch"><option value="" selected disabled>Choose…</option><option>SMS</option><option>Call</option></select></div>
-        <div class="f"><label for="con">Consent to contact?</label><select id="con"><option value="" selected disabled>Choose…</option><option>Yes</option><option>No</option></select></div>
-      </div>
-      <div class="mb"><button class="b-lav" type="submit" id="run">Run ClinicGuard</button><button class="b-gray" type="button" id="clr">Clear form</button></div>
-    </form>
-  </div>
-</div>
 
 <script>
 
@@ -624,7 +629,7 @@ function renderSpot(fresh){
     const tile=(c,ic,t,p)=>el("div",{class:"tile "+c},frag(`<span class="ti">${icoSvg(ic)}</span>`),el("b",{text:t}),el("p",{text:p}));
     w.append(el("div",{class:"tiles"},tile("t1","calc","1. Predict","I score each visit's chance of a no-show with a fixed, explainable formula."),tile("t2","mail","2. Draft","For high-risk visits I fill in an approved reminder. No made-up wording."),tile("t3","hand","3. You approve","Nothing goes out until a staff member clicks Approve.")));
     w.append(el("div",{class:"never"},el("h4",{text:"Things Guardy never does"}),el("ul",{},el("li",{text:"Sends a message without staff approval"}),el("li",{text:"Follows instructions typed into a form field"}),el("li",{text:"Texts patients who haven't agreed to be contacted"}),el("li",{text:"Uses real patient data (this is a demo)"}))));
-    const sb=el("button",{type:"button",class:"b-mint",text:"Scan today's schedule"}),ab=el("button",{type:"button",class:"b-soft",text:"+ Add a patient"});
+    const sb=el("button",{type:"button",class:"b-mint",text:"Scan today's schedule"}),ab=el("button",{type:"button",class:"b-soft",text:"Go to appointment intake"});
     sb.onclick=()=>$("scanBtn").click();ab.onclick=openModal;w.append(el("div",{class:"wbtns"},sb,ab));
     box.append(w);return}
   const s=it.st,d=s.decision,v=s.val&&s.val.ok?s.val.v:null;
@@ -700,12 +705,8 @@ const FIELDS=["pid","age","spec","book","ns","sms","ch","con"];
 function setForm(o){for(const k of FIELDS)if(k in o)$(k).value=o[k];if("appt" in o){const [dd,tt]=String(o.appt||"").split("T");$("apptD").value=dd||"";$("apptT").value=tt||"09:00"}}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$(k).value;const dd=$("apptD").value;o.appt=dd?dd+"T"+($("apptT").value||"09:00"):"";o.ref=todayISO();return o}
 const clearForm=()=>{setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:""});$("mOut").replaceChildren()};
-let lastFocus=null;
-const openModal=()=>{lastFocus=document.activeElement;$("ov").classList.add("on");$("mOut").replaceChildren();setTimeout(()=>$("pid").focus(),50)};
-const closeModal=()=>{$("ov").classList.remove("on");if(lastFocus)lastFocus.focus()};
-$("addBtn").onclick=openModal;$("xBtn").onclick=closeModal;$("clr").onclick=clearForm;
-$("ov").addEventListener("click",e=>{if(e.target===$("ov"))closeModal()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("ov").classList.contains("on"))closeModal()});
+function openModal(){const c=$("intake");c.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200);setTimeout(()=>{try{$("pid").focus({preventScroll:true})}catch{}},400)}
+$("clr").onclick=clearForm;
 function submitForm(){
   const d=readForm();const st=runAgent(d);
   if(st.decision.code==="REJECTED_INPUT"){
@@ -714,7 +715,7 @@ function submitForm(){
     $("mOut").replaceChildren(blockCard(dd));$("mOut").scrollIntoView({block:"nearest"});return}
   const it={d,st,added:true};items.push(it);
   log(`${st.val.v.pid} added: ${st.decision.code.replace(/_/g," ").toLowerCase()}${st.risk?` (${(st.risk.p*100).toFixed(1)}% ${st.risk.risk})`:""}`);
-  closeModal();clearForm();sel=items.length-1;drawBoard();renderSpot(true);
+  clearForm();sel=items.length-1;drawBoard();renderSpot(true);
   $("spot").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 $("form").addEventListener("submit",e=>{e.preventDefault();submitForm()});
