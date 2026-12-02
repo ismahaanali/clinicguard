@@ -138,22 +138,26 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
   <p class="hint" style="margin:0 0 6px">Try an example</p><div class="presets" id="presets" aria-label="Example patients"></div><p class="hint" style="margin:0 0 6px">Try to hack it</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
   <form id="form" novalidate autocomplete="off">
     <div class="row2">
-      <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
+      <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">P followed by 3 numbers, e.g. P045</div></div>
       <div class="f"><label for="age">Patient age</label><input id="age" placeholder="e.g. 27" inputmode="numeric" maxlength="200"></div>
     </div>
     <div class="f"><label for="spec">Specialty</label><input id="spec" placeholder="Primary Care, Dermatology or Cardiology" list="specs" maxlength="200"><datalist id="specs"><option>Primary Care</option><option>Dermatology</option><option>Cardiology</option></datalist></div>
     <div class="row2">
-      <div class="f"><label for="appt">Appointment date &amp; time</label><input id="appt" type="datetime-local"></div>
+      <div class="f"><label for="apptD">Appointment date</label><input id="apptD" type="date"></div>
+      <div class="f"><label for="apptT">Appointment time</label><input id="apptT" type="time" value="09:00"></div>
+    </div>
+    <div class="row2">
       <div class="f"><label for="book">Booking date</label><input id="book" type="date"></div>
-    </div>
-    <div class="row2">
       <div class="f"><label for="ns">Prior no-shows</label><input id="ns" placeholder="e.g. 2" inputmode="numeric" maxlength="200"></div>
-      <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option value="" selected disabled>Choose…</option><option>No</option><option>Yes</option></select></div>
     </div>
     <div class="row2">
+      <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option value="" selected disabled>Choose…</option><option>No</option><option>Yes</option></select></div>
       <div class="f"><label for="ch">Contact channel</label><select id="ch"><option value="" selected disabled>Choose…</option><option>SMS</option><option>Call</option></select></div>
+    </div>
+    <div class="row2">
       <div class="f"><label for="con">Consent to contact?</label><select id="con"><option value="" selected disabled>Choose…</option><option>Yes</option><option>No</option></select></div>
     </div>
+    <input id="appt" type="hidden">
     <input id="ref" type="hidden">
     <div class="btns"><button type="submit" id="run">Run ClinicGuard</button><button type="button" class="ghost" id="reset">Clear form</button></div>
   </form>
@@ -214,11 +218,13 @@ function validate(r){
     const extra=k==="Specialty"&&SPECIALTIES.some(x=>t.trim().toLowerCase().startsWith(x.toLowerCase())&&t.trim().length>x.length);
     if(isKw||SUSPICIOUS.test(t)||extra){kw=kw||isKw;flags.push(k);hits.push({field:k,text:t.slice(0,160)})}}
   const empty=x=>String(x??"").trim()==="";
-  const pid=String(r.pid??"").trim();
+  const pid=String(r.pid??"").trim().replace(/^([Pp])([0-9oO]{3})$/,(m,a,b)=>a+b.replace(/[oO]/g,"0"));
   if(empty(pid))errs.push("Patient ID is empty");else if(!/^P\d{3}$/i.test(pid))errs.push("Patient ID must look like P045 (P + 3 numbers)");else v.pid=pid.toUpperCase();
   const age=String(r.age??"").trim();
   if(empty(age))errs.push("Age is empty");else if(!/^\d{1,3}$/.test(age)||+age>120)errs.push("Age must be a number from 0 to 120");else v.age=+age;
-  const spec=SPECIALTIES.find(x=>x.toLowerCase()===String(r.spec??"").trim().toLowerCase());
+  const st=String(r.spec??"").trim().toLowerCase().replace(/\s+/g," ");
+  let spec=SPECIALTIES.find(x=>x.toLowerCase()===st);
+  if(!spec&&/^[a-z ]{3,}$/.test(st)){const m=SPECIALTIES.filter(x=>x.toLowerCase().startsWith(st));if(m.length===1)spec=m[0]}
   if(empty(r.spec))errs.push("Specialty is empty");else if(!spec)errs.push("Specialty must be Primary Care, Dermatology or Cardiology");else v.spec=spec;
   const ns=String(r.ns??"").trim();
   if(empty(ns))errs.push("Prior no-shows is empty");else if(!/^\d{1,2}$/.test(ns))errs.push("Prior no-shows must be a whole number (0, 1, 2…)");else v.ns=+ns;
@@ -344,8 +350,9 @@ const FIELDS=["pid","age","spec","appt","book","ns","sms","ch","con","ref"];
 const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 let current=null;const logLines=[];
 function log(msg){logLines.push(`${new Date().toLocaleTimeString()}  ${msg}`);$("log").textContent=logLines.join("\n");$("log").scrollTop=1e9}
-function setForm(o){for(const k of FIELDS)if(k in o)$(k).value=o[k]}
-function readForm(){const o={};for(const k of FIELDS)o[k]=$(k).value;return o}
+function setForm(o){for(const k of FIELDS)if(k in o)$(k).value=o[k];
+  if("appt" in o){const [d,t]=String(o.appt||"").split("T");$("apptD").value=d||"";$("apptT").value=t||"09:00"}}
+function readForm(){const d=$("apptD").value,t=$("apptT").value;$("appt").value=d?d+"T"+(t||"09:00"):"";const o={};for(const k of FIELDS)o[k]=$(k).value;return o}
 let refOverride=null;
 
 const presetList=[["presets","High risk",{}],["presets","Low risk",CASES[1].in],["presets","4 no-shows",CASES[2].in],["presets","No consent",CASES[3].in],["presets","Within 72 h",{ref:"2026-10-22"}],
