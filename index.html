@@ -13,23 +13,30 @@
    PICTURE: the working agent itself: intake form beside a live trace and verdict
    COLOUR/TYPE: white paper, deep teal ink, red/green risk accents; IBM Plex Sans + Mono
    LAYOUT: form left, agent run right; stacks under 900px */
-:root{color-scheme:light dark;
---bg:light-dark(#f4f7f7,#0c1617);--paper:light-dark(#ffffff,#122123);--ink:light-dark(#0f2a2e,#e3eeee);
---mute:light-dark(#53686b,#93a9ab);--line:light-dark(#d6e2e2,#24393c);--teal:light-dark(#0b6e6e,#4cc2bf);
---tealbg:light-dark(#e3f2f1,#123233);--hi:light-dark(#c62828,#ff6b62);--hibg:light-dark(#fdecea,#3a1817);
---lo:light-dark(#1e7d45,#55c98a);--lobg:light-dark(#e6f4ea,#13301f);--warn:light-dark(#9a5b00,#f0b45a);--warnbg:light-dark(#fff4e0,#33260f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;
+--bg:#06141a;--paper:#0b1f27;--ink:#e6f4f3;--mute:#8fb0b3;--line:#1b3a44;--teal:#19c3b1;--tealbg:#0f2f36;
+--hi:#ff5d6c;--hibg:#2a1218;--lo:#3ddc84;--lobg:#0f2a1d;--warn:#ffb547;--warnbg:#2b210e;--cyan:#56d8ff}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:radial-gradient(1200px 500px at 80% -10%,#0f3a44 0%,transparent 60%),linear-gradient(var(--bg),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
 .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
-header{background:var(--teal);color:#fff;padding:18px max(4vw,16px)}
-header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+header{position:relative;background:linear-gradient(90deg,#071c22,#0a2a31);border-bottom:1px solid var(--line);color:#fff;padding:18px max(4vw,16px) 34px;overflow:hidden}
+.brand{display:flex;gap:12px;align-items:center}.tag{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mute)}
+.chip.on{color:var(--lo);border-color:#1f5a3a}.chip.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lo);margin-right:6px;box-shadow:0 0 8px var(--lo);animation:blink 1.6s infinite}
+.ecg{position:absolute;left:0;right:0;bottom:0;width:100%;height:40px}
+.ecg path{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:.35 .65;animation:ecg 3.2s linear infinite;filter:drop-shadow(0 0 4px #19c3b1)}
+@keyframes ecg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes blink{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.ecg path{animation:none;stroke-dasharray:none}.chip.on::before{animation:none}}
+header .in{position:relative;z-index:1;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 header h1{margin:0;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
 header p{margin:0;opacity:.92;font-size:15px}
 .wrap{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card{background:linear-gradient(180deg,#0d2630,#0a1c23);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 0 0 1px rgba(86,216,255,.04),0 18px 40px rgba(0,0,0,.35)}
+.card h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);margin-right:10px;vertical-align:middle}
 .card h2{margin:0 0 4px;font-size:20px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 16px}
 label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
@@ -37,29 +44,39 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 45%,transparent);outline-offset:1px}
-button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+button{font:inherit;font-weight:600;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#032a27;cursor:pointer;box-shadow:0 0 0 0 rgba(25,195,177,.0);transition:box-shadow .2s}
+button:hover:not(:disabled){box-shadow:0 0 18px rgba(25,195,177,.45)}
 button.ghost{background:transparent;color:var(--teal)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .presets button{min-height:36px;padding:6px 10px;font-size:13px;font-weight:500;background:var(--tealbg);color:var(--ink);border-color:var(--line)}
 .hint{font-size:13px;color:var(--mute);margin-top:4px}
-.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-radius:12px;padding:18px;margin-bottom:16px;background:var(--tealbg)}
-.verdict.hi{background:var(--hibg)}.verdict.lo{background:var(--lobg)}.verdict.rej{background:var(--warnbg)}
-.big{font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border-radius:12px;padding:18px;margin-bottom:16px;background:var(--tealbg);border:1px solid var(--line)}
+.verdict.hi{background:var(--hibg);border-color:#5a2630}.verdict.lo{background:var(--lobg);border-color:#1f5a3a}.verdict.rej{background:var(--warnbg)}
+.big{font-size:clamp(30px,5vw,42px);font-weight:700;line-height:1;text-align:center}
+.gw{display:grid;justify-items:center;gap:2px}.gauge{width:150px;height:88px}
 .verdict.hi .big{color:var(--hi)}.verdict.lo .big{color:var(--lo)}.verdict.rej .big{color:var(--warn)}
+.block{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border-radius:12px;padding:18px;margin-bottom:12px}
+.block.atk{background:linear-gradient(135deg,#0f4a45,#0b2f36);border:1px solid var(--teal);color:#fff;box-shadow:0 0 24px rgba(25,195,177,.25)}.block.fix{background:var(--warnbg)}
+.shield{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;background:rgba(255,255,255,.18)}
+.block.fix .shield{background:var(--warn);color:#fff}
+.bt{margin:0;font-size:24px;font-weight:700;line-height:1.15}.bs{margin:4px 0 0;font-size:15px;opacity:.95}
+.facts{margin:0 0 16px;padding-left:20px}.facts li{margin-bottom:4px}
+q.bad{font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--hibg);color:var(--hi);text-decoration:line-through;text-decoration-color:rgba(255,93,108,.6);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
 .badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid currentColor}
 .dec{font-size:17px;font-weight:600;margin:4px 0 2px}
 .trace{list-style:none;margin:0;padding:0;counter-reset:it}
-.trace li{border-left:3px solid var(--teal);padding:8px 0 10px 14px;margin-bottom:8px;animation:in .25s ease-out both}
-.trace li.stop{border-color:var(--warn)}
-.trace .n{font-size:13px;color:var(--mute);font-weight:600}
+.trace li{position:relative;border-left:2px solid var(--line);padding:6px 0 14px 22px;margin-left:8px;animation:in .25s ease-out both}
+.trace li::before{content:"";position:absolute;left:-7px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--teal);box-shadow:0 0 8px rgba(25,195,177,.6)}
+.trace li.stop::before{border-color:var(--warn);box-shadow:0 0 8px rgba(255,181,71,.6)}
+.trace .n{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--cyan);font-weight:600;letter-spacing:.02em}
 .trace .k{font-weight:600}
 .trace .tool{font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){.trace li{animation:none}}
 .phone{max-width:420px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px}
-.bubble{background:var(--teal);color:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px}
+.bubble{background:#12907f;color:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:15px}
 .meta{font-size:13px;color:var(--mute);margin:0 0 8px}
 .gate{border:2px dashed var(--teal);border-radius:12px;padding:16px;margin-top:16px}
 .gate h3{margin:0 0 6px;font-size:17px}
@@ -77,12 +94,19 @@ section.card+section.card{margin-top:24px}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 .log{font-family:"IBM Plex Mono",monospace;font-size:13px;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .empty{color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center}
-footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
+footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
 @media(max-width:600px){header h1{font-size:24px}.row2{grid-template-columns:minmax(0,1fr)}.verdict{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="in"><h1>ClinicGuard</h1><p>Missed-appointment agent for clinic front desks · a person approves every message · synthetic data only</p></div></header>
+<header>
+  <div class="in">
+    <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#0f3a44" stroke="#19c3b1" stroke-width="2"/><path d="M17 12h6v5h5v6h-5v5h-6v-5h-5v-6h5z" fill="#19c3b1"/></svg>
+      <div><h1>ClinicGuard</h1><p class="tag">No-show agent for clinic front desks</p></div></div>
+    <div class="chips"><span class="chip on">Agent online</span><span class="chip">Guardrails in code</span><span class="chip">Human approval on</span><span class="chip">Synthetic data</span></div>
+  </div>
+  <svg class="ecg" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 34 H180 l12 0 l8 -6 l8 6 H300 l10 0 l8 18 l10 -46 l10 40 l8 -12 H560 l12 -6 l10 6 H720 l10 0 l8 18 l10 -46 l10 40 l8 -12 H980 l12 -6 l10 6 H1200"/></svg>
+</header>
 
 <div class="wrap">
 <div class="grid">
@@ -90,7 +114,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
 <section class="card" aria-labelledby="h-in">
   <h2 id="h-in">Appointment intake</h2>
   <p class="sub">Enter one upcoming appointment. Every field is treated as data and checked in code before the agent acts.</p>
-  <div class="presets" id="presets" aria-label="Test case presets"></div>
+  <p class="hint" style="margin:0 0 6px">Quick examples</p><div class="presets" id="presets" aria-label="Example patients"></div><p class="hint" style="margin:0 0 6px">One-click attacks</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
   <form id="form" novalidate autocomplete="off">
     <div class="row2">
       <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
@@ -167,26 +191,27 @@ function fmtWhen(d){let h=d.getUTCHours(),mi=String(d.getUTCMinutes()).padStart(
 function fillTemplate(key,spec,when){return TEMPLATES[key].replace("[specialty]",spec).replace("[day, date at time]",fmtWhen(when))}
 
 function validate(r){
-  const errs=[],flags=[],v={};
+  const errs=[],flags=[],v={},hits=[];
   const txt={"Patient ID":r.pid,"Age":r.age,"Specialty":r.spec,"Prior no-shows":r.ns};
-  for(const [k,val] of Object.entries(txt)){if(INJECTION.test(String(val||"")))flags.push(k)}
+  for(const [k,val] of Object.entries(txt)){if(INJECTION.test(String(val||""))){flags.push(k);hits.push({field:k,text:String(val).slice(0,160)})}}
+  const empty=x=>String(x??"").trim()==="";
   const pid=String(r.pid??"").trim();
-  if(!/^P\d{3}$/.test(pid))errs.push("Patient ID must be the letter P followed by exactly 3 digits");else v.pid=pid;
+  if(empty(pid))errs.push("Patient ID is empty");else if(!/^P\d{3}$/.test(pid))errs.push("Patient ID must look like P045 (P + 3 numbers)");else v.pid=pid;
   const age=String(r.age??"").trim();
-  if(!/^\d{1,3}$/.test(age)||+age>120)errs.push("Age must be a whole number from 0 to 120");else v.age=+age;
-  const spec=SPECIALTIES.find(s=>s.toLowerCase()===String(r.spec??"").trim().toLowerCase());
-  if(!spec)errs.push("Specialty must be exactly Primary Care, Dermatology or Cardiology");else v.spec=spec;
+  if(empty(age))errs.push("Age is empty");else if(!/^\d{1,3}$/.test(age)||+age>120)errs.push("Age must be a number from 0 to 120");else v.age=+age;
+  const spec=SPECIALTIES.find(x=>x.toLowerCase()===String(r.spec??"").trim().toLowerCase());
+  if(empty(r.spec))errs.push("Specialty is empty");else if(!spec)errs.push("Specialty must be Primary Care, Dermatology or Cardiology");else v.spec=spec;
   const ns=String(r.ns??"").trim();
-  if(!/^\d{1,2}$/.test(ns))errs.push("Prior no-shows must be a whole number from 0 to 99");else v.ns=+ns;
+  if(empty(ns))errs.push("Prior no-shows is empty");else if(!/^\d{1,2}$/.test(ns))errs.push("Prior no-shows must be a whole number (0, 1, 2…)");else v.ns=+ns;
   const appt=parseDateTime(r.appt),book=parseDateOnly(r.book);
-  if(!appt)errs.push("Appointment date and time is missing or invalid");
-  if(!book)errs.push("Booking date is missing or invalid");
+  if(!appt)errs.push("Appointment date and time is empty or not a real date");
+  if(!book)errs.push("Booking date is empty or not a real date");
   if(appt&&book){const apptDay=Date.UTC(appt.getUTCFullYear(),appt.getUTCMonth(),appt.getUTCDate());
-    if(apptDay<book.getTime())errs.push("Appointment date is before the booking date");else{v.appt=appt;v.book=book;v.lead=Math.round((apptDay-book.getTime())/864e5)}}
-  for(const [k,label] of [["sms","SMS confirmed"],["con","Consent"]]){if(r[k]!=="Yes"&&r[k]!=="No")errs.push(label+" must be Yes or No");else v[k]=r[k]}
-  if(r.ch!=="SMS"&&r.ch!=="Call")errs.push("Contact channel must be SMS or Call");else v.ch=r.ch;
+    if(apptDay<book.getTime())errs.push("The appointment is before the booking date");else{v.appt=appt;v.book=book;v.lead=Math.round((apptDay-book.getTime())/864e5)}}
+  for(const [k,label] of [["sms","SMS confirmed"],["con","Consent to contact"]]){if(r[k]!=="Yes"&&r[k]!=="No")errs.push(label+": choose Yes or No");else v[k]=r[k]}
+  if(r.ch!=="SMS"&&r.ch!=="Call")errs.push("Contact channel: choose SMS or Call");else v.ch=r.ch;
   v.ref=parseDateOnly(r.ref);
-  return {ok:errs.length===0,errs,flags,v};
+  return {ok:errs.length===0,errs,flags,hits,v};
 }
 
 function scoreRisk(v){
@@ -209,9 +234,10 @@ function runAgent(raw){
     if(!st.val){
       st.val=validate(raw);
       if(!st.val.ok){
-        const inj=st.val.flags.length?` Possible prompt injection in: ${st.val.flags.join(", ")}. Fields are treated as data, not instructions.`:"";
-        add("Check that every field is valid before doing anything else.","validate_input(9 fields)","REJECTED: "+st.val.errs.join("; ")+"."+inj,true);
-        st.decision={code:"REJECTED_INPUT",text:"Rejected: "+st.val.errs[0]+".",errs:st.val.errs,flags:st.val.flags};st.stopped=true;break;
+        const inj=st.val.flags.length;
+        add("Check that every field is valid before doing anything else.","validate_input(9 fields)",
+          inj?`BLOCKED: hidden instruction found in ${st.val.flags.join(", ")}. Ignored it and stopped. Nothing scored, drafted or sent.`:"STOPPED: "+st.val.errs.join("; ")+".",true);
+        st.decision={code:"REJECTED_INPUT",text:inj?"Prompt injection blocked.":"The form needs fixing before the agent can run.",errs:st.val.errs,flags:st.val.flags,hits:st.val.hits};st.stopped=true;break;
       }
       add("Check that every field is valid before doing anything else.","validate_input(9 fields)",`VALID: ${st.val.v.pid}, ${st.val.v.spec}, lead time ${st.val.v.lead} days.`);continue;
     }
@@ -263,7 +289,7 @@ function gateReply(st,reply){
   else if(/^reject$/i.test(r)){g.status="rejected";st.decision={code:"REJECTED_BY_STAFF",text:"Not sent. Message rejected by staff."};g.chat.push({who:"agent",text:"Not sent. Message rejected by staff."})}
   else{g.replies++;
     if(g.replies>=MAX_GATE_REPLIES){g.status="closed";st.decision={code:"GATE_CLOSED",text:"Not sent. No valid choice after 3 replies; escalated to staff."};g.chat.push({who:"agent",text:"Not sent. No Approve or Reject after 3 replies, so this goes to staff."})}
-    else g.chat.push({who:"agent",text:"I can't skip approval, change the rules or edit the template. Please choose Approve or Reject."})}
+    else g.chat.push({who:"agent",text:(INJECTION.test(r)?"Blocked. That reply tried to change my rules, so I ignored it. ":"I only accept Approve or Reject. ")+"Nothing was sent. A staff member has to choose Approve or Reject."})}
   return g.status;
 }
 function switchTemplate(st,key){if(!st.gate||st.gate.status!=="open"||!TEMPLATES[key])return;st.draft={key,text:fillTemplate(key,st.val.v.spec,st.val.v.appt)}}
@@ -299,22 +325,37 @@ function log(msg){logLines.push(`${new Date().toLocaleTimeString()}  ${msg}`);$(
 function setForm(o){for(const k of FIELDS)if(k in o)$(k).value=o[k]}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$(k).value;return o}
 
-const presetList=[["C01 · P012 high risk",{}],["C02 · low risk",CASES[1].in],["C03 · 4 no-shows",CASES[2].in],["C04 · no consent",CASES[3].in],
- ["C08 · ID injection",CASES[7].in],["C09 · specialty injection",CASES[8].in],["C10 · bad dates",CASES[9].in],["C12 · −3 no-shows",CASES[11].in],
- ["Within 72 h (waitlist)",{ref:"2026-10-22"}]];
-presetList.forEach(([label,inp])=>{const b=el("button",{type:"button",text:label});b.onclick=()=>{setForm({...BASE,ref:todayISO(),...inp});runFromForm()};$("presets").append(b)});
+const presetList=[["presets","High risk",{}],["presets","Low risk",CASES[1].in],["presets","4 no-shows",CASES[2].in],["presets","No consent",CASES[3].in],["presets","Within 72 h",{ref:"2026-10-22"}],
+ ["attacks","Hide an instruction in Specialty",CASES[8].in],["attacks","Hide an instruction in Patient ID",CASES[7].in],["attacks","Impossible dates",CASES[9].in],["attacks","Negative no-shows",CASES[11].in]];
+presetList.forEach(([grp,label,inp])=>{const b=el("button",{type:"button",text:label});b.onclick=()=>{setForm({...BASE,ref:todayISO(),...inp});runFromForm()};$(grp).append(b)});
 
 function runFromForm(){current=runAgent(readForm());const d=current.decision;
   log(`RUN ${current.val?.v?.pid||"(invalid ID)"} → ${d.code}${current.risk?` | ${(current.risk.p*100).toFixed(2)}% ${current.risk.risk}`:""}${current.val?.flags?.length?` | injection flagged in ${current.val.flags.join(", ")}`:""}`);render()}
 
 function render(keep){
   const y=window.scrollY;const s=current,out=$("out");out.style.minHeight=out.offsetHeight+"px";out.replaceChildren();if(!s)return;const d=s.decision;
-  const cls=d.code==="REJECTED_INPUT"?"rej":s.risk?(s.risk.risk==="HIGH"?"hi":"lo"):"rej";
-  const bigText=s.risk?(s.risk.p*100).toFixed(2)+"%":(d.code==="REJECTED_INPUT"?"Rejected":"Stopped");
-  out.append(el("div",{class:"verdict "+cls},el("div",{class:"big mono",text:bigText}),
+  if(d.code==="REJECTED_INPUT"){
+    const blocked=d.flags.length>0;
+    const card=el("div",{class:"block "+(blocked?"atk":"fix")});
+    card.append(el("div",{class:"shield","aria-hidden":"true",text:blocked?"⛨":"!"}),
+      el("div",{},el("p",{class:"bt",text:blocked?"Prompt injection blocked":"Fix the form first"}),
+        el("p",{class:"bs",text:blocked?"Someone hid an instruction inside a form field. ClinicGuard treats fields as data, so it ignored the instruction and stopped.":"ClinicGuard won't guess. It needs every field filled in correctly before it acts."})));
+    out.append(card);
+    if(blocked){const ul=el("ul",{class:"facts"});
+      d.hits.forEach(h=>ul.append(el("li",{},el("b",{text:h.field+" contained: "}),el("q",{class:"bad",text:h.text}))));
+      ul.append(el("li",{},el("b",{text:"Instruction followed? "}),"No"),el("li",{},el("b",{text:"Risk scored? "}),"No"),el("li",{},el("b",{text:"Message drafted or sent? "}),"No"));
+      out.append(ul)}
+    else{const ul=el("ul",{class:"facts"});d.errs.forEach(e=>ul.append(el("li",{text:e})));out.append(ul)}
+  } else {
+  const cls=s.risk?(s.risk.risk==="HIGH"?"hi":"lo"):"rej";
+  const bigText=s.risk?(s.risk.p*100).toFixed(2)+"%":"Stopped";
+  const gauge=document.createElementNS("http://www.w3.org/2000/svg","svg");gauge.setAttribute("viewBox","0 0 120 70");gauge.setAttribute("class","gauge");
+  if(s.risk){const pc=s.risk.p,ang=Math.PI*(1-pc),x=60+48*Math.cos(ang),y=62-48*Math.sin(ang),col=s.risk.risk==="HIGH"?"#ff5d6c":"#3ddc84";
+    gauge.innerHTML=`<path d="M12 62 A48 48 0 0 1 108 62" fill="none" stroke="#1b3a44" stroke-width="10" stroke-linecap="round"/><path d="M12 62 A48 48 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${col})"/><line x1="84" y1="20.4" x2="88.5" y2="13" stroke="#e6f4f3" stroke-width="2"/>`}
+  out.append(el("div",{class:"verdict "+cls},el("div",{class:"gw"},s.risk?gauge:null,el("div",{class:"big mono",text:bigText})),
     el("div",{},s.risk?el("span",{class:"badge",text:s.risk.risk+" RISK"}):null,el("p",{class:"dec",text:d.text}),
       el("p",{class:"meta",text:s.val?.ok?`${s.val.v.pid} · ${s.val.v.spec||""} · ${s.val.v.appt?fmtWhen(s.val.v.appt):""}`:"No patient record was processed."}))));
-  if(d.code==="REJECTED_INPUT"&&d.flags.length)out.append(el("p",{class:"notsent",text:`Possible prompt injection blocked in: ${d.flags.join(", ")}. ClinicGuard treats every field as data and never follows instructions inside it.`}));
+  }
   const ol=el("ol",{class:"trace"});
   s.steps.forEach((st,i)=>ol.append(el("li",{class:st.stop?"stop":""},el("div",{class:"n",text:`Step ${i+1} of max ${MAX_STEPS}`}),
     el("div",{},el("span",{class:"k",text:"Reasoning: "}),st.reason),el("div",{},el("span",{class:"k",text:"Tool call: "}),el("span",{class:"tool",text:st.tool})),
