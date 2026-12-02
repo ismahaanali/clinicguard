@@ -491,7 +491,7 @@ function drawBoard(){
   const b=$("board");b.replaceChildren();
   items.forEach((it,i)=>{const s=stateOf(it.st);
     const btn=el("button",{type:"button",class:"appt "+s.c+(i===sel?" sel":""),"aria-label":`Open ${it.d.pid}`},
-      el("span",{},el("span",{class:"who"},it.d.pid,el("span",{class:"when",text:(it.d.appt.startsWith(T)?"":it.d.appt.slice(5,10)+" ")+niceTime(it.d.appt)}),it.added?el("span",{class:"new",text:"added"}):null),el("span",{class:"sp",text:it.d.spec})),
+      el("span",{},el("span",{class:"who"},(it.st&&it.st.val&&it.st.val.ok?it.st.val.v.pid:it.d.pid),el("span",{class:"when",text:(it.d.appt.startsWith(T)?"":it.d.appt.slice(5,10)+" ")+niceTime(it.d.appt)}),it.added?el("span",{class:"new",text:"added"}):null),el("span",{class:"sp",text:it.d.spec})),
       el("span",{class:"pill",text:s.pill}));
     btn.onclick=()=>openItem(i,true);
     b.append(el("li",{class:"slot "+s.c},btn))});
@@ -570,7 +570,7 @@ function draftBox(it){
   const s=it.st,g=s.gate,v=s.val.v;
   const box=el("div",{class:"draft later",style:`animation-delay:${s.steps.length*.35+.3}s`});
   box.append(el("div",{class:"dh"},el("h3",{text:`Drafted reminder (Template ${s.draft.key})`}),el("span",{class:"wait",text:g.status==="open"?"Waiting for front-desk approval":"Decision made"})));
-  box.append(el("div",{class:"phone"},el("div",{class:"notch"}),el("div",{class:"ph"},el("span",{class:"av",text:v.pid.slice(0,2)}),el("div",{},el("b",{text:"Patient "+v.pid}),el("div",{style:"font-size:11px;color:#6b7280",text:v.ch+" · Clinic desk"})),el("span",{class:"dr",text:g.status==="sent"?"Sent (test)":"Draft"})),el("div",{class:"sms",text:s.draft.text})));
+  box.append(el("div",{class:"phone"},el("div",{class:"notch"}),el("div",{class:"ph"},el("span",{class:"av",text:v.pid.slice(-2)}),el("div",{},el("b",{text:"Patient "+v.pid}),el("div",{style:"font-size:11px;color:#6b7280",text:v.ch+" · Clinic desk"})),el("span",{class:"dr",text:g.status==="sent"?"Sent (test)":"Draft"})),el("div",{class:"sms",text:s.draft.text})));
   const act=r=>{gateReply(s,r);log(`${v.pid}: staff reply "${String(r).slice(0,50)}" → ${g.status==="open"?"refused, still waiting":s.decision.code.replace(/_/g," ").toLowerCase()}`);if(g.status==="sent")confetti();drawBoard();renderSpot(false)};
   if(g.status==="open"){
     const ap=el("button",{type:"button",class:"b-mint",text:"✓ Approve & send (test)"}),rj=el("button",{type:"button",class:"b-gray",text:"Reject"}),
