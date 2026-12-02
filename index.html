@@ -208,7 +208,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
 
 /* ---- professional + larger overrides ---- */
 body{font-size:17px;background:linear-gradient(#f6f4ef,#f6f4ef)}
-.wrap,.hin,.bin{max-width:1520px}
+.wrap,.hin,.bin{max-width:1640px}
 .brandbar{font-size:14px}.bin{padding:10px max(3vw,20px)}.logo b{font-size:20px}
 header{padding:26px max(3vw,20px) 22px;background:#fffdf9}
 .hello h1{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.01em}
@@ -238,12 +238,13 @@ button{border-radius:12px;min-height:48px;padding:11px 20px;font-size:16px}
 .chips button{border-radius:10px;font-size:14px;min-height:40px}
 .paper{font-size:15.5px}
 footer{font-size:14px}
-.grid{grid-template-columns:minmax(0,3.7fr) minmax(0,5fr) minmax(0,3.4fr);grid-template-areas:"board spot intake"}
+.grid{grid-template-columns:minmax(300px,3fr) minmax(0,6.6fr) minmax(300px,3fr);grid-template-areas:"board spot intake"}
 .board-card{grid-area:board}#spot{grid-area:spot}.intake{grid-area:intake}
-@media(max-width:1280px){.grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"board spot" "intake spot"}}
+@media(max-width:1200px){.grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"board spot" "intake spot"}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "spot" "intake"}}
 .intake .presets{margin:16px 0 0}.intake .mb .b-lav{flex:1 1 160px}
 .appt{flex-wrap:wrap;row-gap:8px}.appt .pill{margin-left:auto}
+.board-card,.intake{padding:22px}.board-card .appt{padding:14px 14px;min-height:0}.intake .f{margin-bottom:10px}
 .intake.flash{box-shadow:0 0 0 3px var(--lavln)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
