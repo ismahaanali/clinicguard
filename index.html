@@ -123,14 +123,10 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
 <div class="grid">
 
 <section class="card" aria-labelledby="h-in">
-  <h2 id="h-in">Intake assistant</h2>
-  <p class="sub">ClinicGuard asks about one appointment. Every answer is checked in code before the agent acts.</p>
-  <ul class="cgchat" id="cgchat" aria-live="polite"></ul>
-  <div id="cgin" class="cgin"></div>
-  <p class="hint" style="margin:16px 0 6px">One-click attacks</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
-  <details class="more"><summary>Quick examples</summary><div class="presets" id="presets" aria-label="Example patients" style="margin-top:8px"></div></details>
-  <details class="more"><summary>Edit as a form</summary>
-  <form id="form" novalidate autocomplete="off" style="margin-top:10px">
+  <h2 id="h-in">Appointment intake</h2>
+  <p class="sub">Enter one upcoming appointment. Every field is treated as data and checked in code before the agent acts.</p>
+  <p class="hint" style="margin:0 0 6px">Quick examples</p><div class="presets" id="presets" aria-label="Example patients"></div><p class="hint" style="margin:0 0 6px">One-click attacks</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
+  <form id="form" novalidate autocomplete="off">
     <div class="row2">
       <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
       <div class="f"><label for="age">Patient age</label><input id="age" placeholder="e.g. 27" inputmode="numeric" maxlength="200"></div>
@@ -150,13 +146,13 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
     </div>
     <div class="f"><label for="ref">Today's date (for the 72-hour waitlist check)</label><input id="ref" type="date"></div>
     <div class="btns"><button type="submit" id="run">Run agent</button><button type="button" class="ghost" id="reset">Clear form</button></div>
-  </form></details>
+  </form>
 </section>
 
 <section class="card" aria-labelledby="h-out" aria-live="polite">
   <h2 id="h-out">Agent run</h2>
   <p class="sub">Each step shows its reasoning, tool call and observation. The agent stops after 6 steps at most.</p>
-  <div id="out"><div class="empty">Answer ClinicGuard's questions on the left.</div></div>
+  <div id="out"><div class="empty">Fill in the form, then press <b>Run agent</b>.</div></div>
 </section>
 </div>
 
@@ -405,55 +401,8 @@ function render(keep){
   out.style.minHeight="";if(keep)window.scrollTo(0,y);
 }
 
-/* ---- Intake assistant: asks one question at a time; answers are mostly buttons ---- */
-const QS=[
- {k:"pid",q:"Hi, I'm ClinicGuard. What's the patient ID? It's the letter P plus 3 numbers, like P045.",again:"Let's try again. What's the patient ID? (P plus 3 numbers)",type:"text",ph:"P045"},
- {k:"age",q:"How old is the patient?",type:"text",ph:"27",num:true},
- {k:"spec",q:"Which specialty is the visit for?",type:"choice",opts:["Primary Care","Dermatology","Cardiology"]},
- {k:"appt",q:"When is the appointment?",type:"datetime-local"},
- {k:"book",q:"When was it booked?",type:"date"},
- {k:"ns",q:"How many appointments has this patient missed before?",type:"choice",opts:["0","1","2","3","4","5"]},
- {k:"sms",q:"Did the patient already confirm by text?",type:"choice",opts:["Yes","No"]},
- {k:"ch",q:"How do they prefer to be contacted?",type:"choice",opts:["SMS","Call"]},
- {k:"con",q:"Did they agree to be contacted?",type:"choice",opts:["Yes","No"]}
-];
-let qi=0,ans={};
-const say=(who,text,cls)=>{const li=el("li",{class:cls||(who==="you"?"y":"b")});if(who!=="you")li.append(el("span",{class:"who",text:"ClinicGuard"}));li.append(text);$("cgchat").append(li);$("cgchat").scrollTop=1e9};
-const niceDate=v=>{const d=v.includes("T")?parseDateTime(v):parseDateOnly(v);return d?(v.includes("T")?fmtWhen(d):`${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`):v};
-function checkAnswer(k,v){
-  if(INJECTION.test(v))return {inj:true,msg:"Blocked. That answer contains an instruction, and I only accept data, so I ignored it."};
-  if(k==="pid"&&!/^P\d{3}$/.test(v))return {msg:"That doesn't look like a patient ID. Use P plus 3 numbers, like P045."};
-  if(k==="age"&&(!/^\d{1,3}$/.test(v)||+v>120))return {msg:"Age needs to be a number from 0 to 120."};
-  if(k==="appt"&&!parseDateTime(v))return {msg:"Please pick a date and a time."};
-  if(k==="book"){if(!parseDateOnly(v))return {msg:"Please pick a date."};
-    const a=parseDateTime(ans.appt);if(a&&Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate())<parseDateOnly(v).getTime())return {msg:"The booking date can't be after the appointment. Please pick an earlier date."}}
-  return null;
-}
-function ask(retry){
-  const box=$("cgin");box.replaceChildren();
-  if(qi>=QS.length){
-    say("bot","Got it. Here's the appointment: "+`${ans.pid}, age ${ans.age}, ${ans.spec}, ${niceDate(ans.appt)}, booked ${niceDate(ans.book)}, ${ans.ns} missed before, confirmed by text: ${ans.sms}, prefers ${ans.ch}, consent: ${ans.con}.`);
-    const go=el("button",{type:"button",text:"Run ClinicGuard"}),again=el("button",{type:"button",class:"ghost",text:"Start over"});
-    go.onclick=()=>{box.replaceChildren();say("you","Run ClinicGuard");setForm({...ans,ref:todayISO()});runFromForm();
-      const d=current.decision;
-      say("bot",d.code==="AWAITING_APPROVAL"?`Done: ${(current.risk.p*100).toFixed(2)}% ${current.risk.risk} risk. I drafted a reminder. Please approve or reject it on the right.`:"Done. "+d.text+" See the details on the right.",d.code==="AWAITING_APPROVAL"?"b":"ok");
-      if(window.innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});
-      box.append(again)};
-    again.onclick=startChat;box.append(go,again);return}
-  const q=QS[qi];say("bot",retry&&q.again?q.again:q.q);
-  const submit=v=>{v=String(v??"").trim();if(!v)return;say("you",q.type==="date"||q.type==="datetime-local"?niceDate(v):v);
-    const bad=checkAnswer(q.k,v);
-    if(bad){say("bot",bad.msg,bad.inj?"x":"b");if(bad.inj)log(`CHAT injection blocked in ${q.k}: "${v.slice(0,60)}"`);ask(true);return}
-    ans[q.k]=v;qi++;ask()};
-  if(q.type==="choice"){q.opts.forEach(o=>{const b=el("button",{type:"button",class:"opt",text:o});b.onclick=()=>submit(o);box.append(b)})}
-  else{const i=el("input",{type:q.type==="text"?"text":q.type,placeholder:q.ph?"e.g. "+q.ph:"","aria-label":q.q,maxlength:"200"});if(q.num)i.setAttribute("inputmode","numeric");
-    const b=el("button",{type:"button",text:"Next"});b.onclick=()=>submit(i.value);i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submit(i.value)}};box.append(i,b);setTimeout(()=>{try{i.focus({preventScroll:true})}catch{}},0)}
-}
-function startChat(){qi=0;ans={};$("cgchat").replaceChildren();ask()}
-startChat();
-
 $("form").addEventListener("submit",e=>{e.preventDefault();runFromForm()});
-$("reset").onclick=()=>{startChat();setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:"",ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Answer ClinicGuard's questions on the left."}))};
+$("reset").onclick=()=>{setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:"",ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Fill in the form, then press Run agent."}))};
 $("runtests").onclick=()=>{
   const t=el("table",{class:"stack"},el("thead",{},el("tr",{},...["Case","Test","Expected","Agent result","Pass"].map(h=>el("th",{text:h})))));const tb=el("tbody");let n=0;
   CASES.forEach(c=>{const {s,ok}=runCase(c);if(ok)n++;
