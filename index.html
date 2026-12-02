@@ -6,12 +6,12 @@
 <title>ClinicGuard · Front Desk</title>
 <meta name="description" content="ClinicGuard predicts appointment no-shows, drafts reminders from approved templates, and waits for staff approval. Demo data only.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, friendly front desk; serious about safety underneath
    IDEA: the clinic's day board, with Guardy the clipboard mascot reacting to each patient
    PICTURE: the schedule board lighting up after a scan, beside a patient spotlight
-   COLOUR/TYPE: cream paper, mint low risk, coral high risk, sunny review, lavender actions; Nunito + Inter, Caveat notebook
+   COLOUR/TYPE: cream paper, mint low risk, coral high risk, sunny review, lavender actions; Nunito + Inter
    LAYOUT: header with stats; board left, spotlight right; notebook below; stacks under 900px */
 :root{color-scheme:light;--bg:#fbf6ee;--paper:#fffdf9;--ink:#1f2937;--mute:#6b7280;--line:#ece4d6;
 --mint:#10b981;--mintbg:#e7f8f0;--mintln:#b7ebd5;--coral:#ef4f6b;--coralbg:#fdecef;--coralln:#f7c2cc;
@@ -47,6 +47,10 @@ header{padding:22px max(3vw,16px) 18px;background:rgba(255,253,249,.75);backdrop
 .how{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
 .how li{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--mute)}
 .how b{color:var(--ink)}
+.brandbar{background:#123c36;color:#e8fff7;font-size:13px}
+.bin{max-width:1400px;margin:auto;padding:8px max(3vw,16px);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px}.logo b{font-family:Nunito;font-size:18px;font-weight:900;color:#fff}.logo span{opacity:.75}
+.trust{display:flex;flex-wrap:wrap;gap:6px 14px;opacity:.9}.trust span{white-space:nowrap}
 /* layout */
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -193,9 +197,9 @@ input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height
 .nb summary::-webkit-details-marker{display:none}
 .nb .bk{width:40px;height:40px;border-radius:12px;background:var(--sunbg);display:grid;place-items:center;color:#a16207}
 .nb summary b{font-family:Nunito;font-size:20px}.nb summary small{display:block;color:var(--mute);font-weight:400}
-.paper{margin-top:12px;background:repeating-linear-gradient(#fffdf7,#fffdf7 31px,#e8eef7 32px);border:1px solid var(--line);border-radius:16px;padding:6px 18px 6px 52px;position:relative;font-family:Caveat,cursive;font-size:22px;line-height:32px;max-height:320px;overflow:auto}
+.paper{margin-top:12px;background:repeating-linear-gradient(#fffdf9,#fffdf9 33px,#f1ece3 34px);border:1px solid var(--line);border-radius:16px;padding:0 18px 0 52px;position:relative;font-size:14.5px;line-height:34px;max-height:320px;overflow:auto}
 .paper::before{content:"";position:absolute;left:38px;top:0;bottom:0;width:2px;background:#f7b9c4}
-.paper p{margin:0}.paper .t{color:var(--mute);margin-right:8px}
+.paper p{margin:0;overflow-wrap:anywhere}.paper .t{color:var(--mute);margin-right:10px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
 .nbb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .safe{margin-top:12px;font-size:14px;color:#4b5563}.safe li{margin-bottom:4px}
 footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px}
@@ -205,12 +209,16 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
 </style>
 </head>
 <body>
+<div class="brandbar"><div class="bin">
+  <span class="logo"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#10b981"/><path d="M17 12h6v5h5v6h-5v5h-6v-5h-5v-6h5z" fill="#fff"/></svg><b>ClinicGuard</b><span>No-show prevention for clinic front desks</span></span>
+  <span class="trust"><span>● Demo data, no real patient info</span><span>● Staff approve every message</span><span>● Audit trail on</span></span>
+</div></div>
 <header>
   <div class="hin">
     <div class="hello">
       <span id="gHead" aria-hidden="true"></span>
       <div>
-        <h1 id="greet">Good morning, front desk!<span class="tagb">ClinicGuard</span></h1>
+        <h1 id="greet">Good morning, front desk!</h1>
         <p class="date" id="today"></p>
         <p class="tl">Turn missed appointments into kept ones. Demo data, and nothing real is ever sent.</p>
       </div>
@@ -234,7 +242,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
   <div class="gl1"><h2 id="hG">Today at a glance</h2><p class="sub" id="gSub" style="margin:0">Not scanned yet. Click <b>Scan today's schedule</b> and Guardy checks every visit.</p></div>
   <div class="bar" id="gBar" aria-hidden="true"><span class="b0" style="flex:1"></span></div>
   <ul class="legend" id="gLeg"></ul>
-  <div class="gfacts"><div><small>Next visit</small><b id="gNext">–</b></div><div><small>Standby list</small><b>3 waiting</b></div><div><small>Reminders waiting</small><b id="gWait">–</b></div></div>
+  <div class="gfacts"><div><small>First visit</small><b id="gNext">–</b></div><div><small>Standby list</small><b>3 waiting</b></div><div><small>Reminders waiting</small><b id="gWait">–</b></div></div>
 </section>
 <div class="grid">
   <section class="card" aria-labelledby="hS">
@@ -251,7 +259,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
 
 <section class="card nb">
   <details id="nbD" open>
-    <summary><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M8 8h6M8 12h6"/></svg></span><span><b>Guardy's notebook</b><small id="nbCount">Audit log · 0 entries</small></span></summary>
+    <summary><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M8 8h6M8 12h6"/></svg></span><span><b>Audit log</b><small id="nbCount">Guardy's notebook · 0 entries</small></span></summary>
     <div class="paper" id="paper"><p>Nothing written yet.</p></div>
     <div class="nbb"><button class="b-gray" id="copyLog" type="button">Copy log</button></div>
     <details class="safe"><summary>Why you can trust Guardy</summary>
@@ -265,7 +273,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
   </details>
 </section>
 </div>
-<footer>ClinicGuard · built by Ismahaan Ali · demo uses made-up patients, and no real messages are sent.</footer>
+<footer>ClinicGuard · built by Ismahaan Ali · demo with made-up patients; no real messages are sent · scheduling support only, not medical advice.</footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="hM">
   <div class="modal">
@@ -527,9 +535,8 @@ function drawGlance(){
   else{[["L","bL"],["A","bA"],["H","bH"],["S","bS"],["N","bN"]].forEach(([k,c])=>{if(cnt[k])bar.append(el("span",{class:c,style:`flex:${cnt[k]}`}))});const rest=items.length-scanned.length;if(rest)bar.append(el("span",{class:"b0",style:`flex:${rest}`}))}
   const leg=$("gLeg");leg.replaceChildren(...[["Low risk",cnt.L,"var(--mint)"],["Approved",cnt.A,"#047857"],["High risk",cnt.H,"var(--coral)"],["Staff review",cnt.S,"#f5b301"],["No consent",cnt.N,"var(--gray)"]].map(([t,n,c])=>el("li",{},el("i",{style:"background:"+c}),el("span",{},el("b",{text:String(n)})," "+t))));
   $("gSub").textContent=scanned.length?`Guardy checked ${scanned.length} of ${items.length} visits.`:"Not scanned yet. Click Scan today's schedule and Guardy checks every visit.";
-  const now=new Date(),nowS=`${T}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const next=items.filter(x=>x.d.appt.startsWith(T)&&x.d.appt>=nowS).sort((a,b)=>a.d.appt.localeCompare(b.d.appt))[0];
-  $("gNext").textContent=next?`${next.d.pid} · ${niceTime(next.d.appt)}`:"Done for today";
+  const first=items.filter(x=>x.d.appt.startsWith(T)).sort((a,b)=>a.d.appt.localeCompare(b.d.appt))[0];
+  $("gNext").textContent=first?`${first.d.pid} · ${niceTime(first.d.appt)}`:"–";
   const w=items.filter(x=>x.st&&x.st.gate&&x.st.gate.status==="open").length;$("gWait").textContent=scanned.length?String(w):"–";
 }
 function drawBoard(){
@@ -555,7 +562,7 @@ function blockCard(d){
   const box=el("div",{class:"blk"+(blocked?"":" fix")});
   box.append(frag(`<span>${guardy(blocked?"angry":"review",84)}</span>`));
   const r=el("div",{},el("span",{class:"tagr",text:blocked?(d.kw?"PROMPT INJECTION BLOCKED":"UNSAFE INPUT BLOCKED"):"NEEDS A FIX"}),
-    el("h3",{text:blocked?"“Nice try! I treat everything you type as data.”":"“I won't guess. Let's fix these first.”"}));
+    el("h3",{text:blocked?"“Nice try. I treat everything you type as data.”":"“I won't guess. Let's fix these first.”"}));
   if(blocked){d.hits.forEach(h=>r.append(el("span",{class:"bad"},el("b",{text:h.field+": "}),h.text)));
     r.append(el("div",{class:"nos"},el("span",{text:"Instruction followed? No."}),el("span",{text:"Risk scored? No."}),el("span",{text:"Message drafted or sent? No."})))}
   else{const ul=el("ul",{class:"fixl"});d.errs.forEach(e=>ul.append(el("li",{text:e})));r.append(ul)}
@@ -566,7 +573,7 @@ const SAY={AWAITING_APPROVAL:["worried","Heads up! This patient has a high chanc
  NO_MESSAGE:["happy","Good news: low risk. No reminder needed for this one."],
  STAFF_QUEUE:["review","This patient has missed a lot of visits, so I flagged it for a person to call instead of texting."],
  NO_CONSENT:["review","They didn't agree to be contacted, so I won't message them. I flagged it for staff."],
- SENT_TEST:["party","Woohoo! Reminder approved and logged in test mode. Nothing real was sent."],
+ SENT_TEST:["party","Approved. The reminder is logged in test mode, and nothing real was sent. One less empty chair!"],
  REJECTED_BY_STAFF:["calm","Okay, I won't send it."],
  GATE_CLOSED:["review","Too many odd replies, so I closed this and passed it to staff."],
  MAX_STEPS:["review","I hit my step limit, so I'm handing this to staff."]};
@@ -591,7 +598,7 @@ function renderSpot(fresh){
   const wrapper=el("div",{class:fresh&&!reduce?"":"noanim"});box.append(wrapper);
   // Guardy says
   let mood,msg;
-  if(d.code==="REJECTED_INPUT"){mood=d.flags.length?"angry":"review";msg=d.flags.length?"Nice try! I treat everything you type as data.":"I need a few fixes before I can help."}
+  if(d.code==="REJECTED_INPUT"){mood=d.flags.length?"angry":"review";msg=d.flags.length?"Nice try. I treat everything typed into a field as data, not instructions.":"I need a few fixes before I can help."}
   else [mood,msg]=SAY[d.code]||["calm",d.text];
   setHeadMood(mood);
   wrapper.append(el("div",{class:"says"},frag(`<span>${guardy(mood,64)}</span>`),el("div",{class:"bubble"},el("small",{text:"GUARDY SAYS"}),msg)));
@@ -641,8 +648,8 @@ function draftBox(it){
   else box.append(el("div",{class:"result no",text:s.decision.text}));
   return box}
 
-function confetti(){if(reduce)return;const cols=["#10b981","#ef4f6b","#f5b301","#7c3aed","#60a5fa"];
-  for(let i=0;i<60;i++){const c=el("span",{class:"confetti"});c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.4+"s";c.style.animationDuration=1.4+Math.random()*1.2+"s";document.body.append(c);setTimeout(()=>c.remove(),3200)}}
+function confetti(){if(reduce)return;const cols=["#10b981","#34d399","#7c3aed","#a78bfa","#f5b301"];
+  for(let i=0;i<28;i++){const c=el("span",{class:"confetti"});c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];c.style.animationDelay=Math.random()*.4+"s";c.style.animationDuration=1.4+Math.random()*1.2+"s";document.body.append(c);setTimeout(()=>c.remove(),3200)}}
 
 /* ---- scan the whole day ---- */
 $("scanBtn").onclick=async()=>{
