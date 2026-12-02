@@ -238,11 +238,12 @@ button{border-radius:12px;min-height:48px;padding:11px 20px;font-size:16px}
 .chips button{border-radius:10px;font-size:14px;min-height:40px}
 .paper{font-size:15.5px}
 footer{font-size:14px}
-.grid{grid-template-columns:minmax(0,3.1fr) minmax(0,5fr) minmax(0,3.3fr);grid-template-areas:"board spot intake"}
+.grid{grid-template-columns:minmax(0,3.7fr) minmax(0,5fr) minmax(0,3.4fr);grid-template-areas:"board spot intake"}
 .board-card{grid-area:board}#spot{grid-area:spot}.intake{grid-area:intake}
 @media(max-width:1280px){.grid{grid-template-columns:minmax(0,4fr) minmax(0,6fr);grid-template-areas:"board spot" "intake spot"}}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"board" "spot" "intake"}}
 .intake .presets{margin:16px 0 0}.intake .mb .b-lav{flex:1 1 160px}
+.appt{flex-wrap:wrap;row-gap:8px}.appt .pill{margin-left:auto}
 .intake.flash{box-shadow:0 0 0 3px var(--lavln)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
@@ -629,7 +630,7 @@ function renderSpot(fresh){
     const tile=(c,ic,t,p)=>el("div",{class:"tile "+c},frag(`<span class="ti">${icoSvg(ic)}</span>`),el("b",{text:t}),el("p",{text:p}));
     w.append(el("div",{class:"tiles"},tile("t1","calc","1. Predict","I score each visit's chance of a no-show with a fixed, explainable formula."),tile("t2","mail","2. Draft","For high-risk visits I fill in an approved reminder. No made-up wording."),tile("t3","hand","3. You approve","Nothing goes out until a staff member clicks Approve.")));
     w.append(el("div",{class:"never"},el("h4",{text:"Things Guardy never does"}),el("ul",{},el("li",{text:"Sends a message without staff approval"}),el("li",{text:"Follows instructions typed into a form field"}),el("li",{text:"Texts patients who haven't agreed to be contacted"}),el("li",{text:"Uses real patient data (this is a demo)"}))));
-    const sb=el("button",{type:"button",class:"b-mint",text:"Scan today's schedule"}),ab=el("button",{type:"button",class:"b-soft",text:"Go to appointment intake"});
+    const sb=el("button",{type:"button",class:"b-mint",text:"Scan today's schedule"}),ab=el("button",{type:"button",class:"b-soft",text:"Enter an appointment"});
     sb.onclick=()=>$("scanBtn").click();ab.onclick=openModal;w.append(el("div",{class:"wbtns"},sb,ab));
     box.append(w);return}
   const s=it.st,d=s.decision,v=s.val&&s.val.ok?s.val.v:null;
