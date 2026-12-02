@@ -407,7 +407,7 @@ function render(keep){
 
 /* ---- Intake assistant: asks one question at a time; answers are mostly buttons ---- */
 const QS=[
- {k:"pid",q:"Hi, I'm ClinicGuard. What's the patient ID? It's the letter P plus 3 numbers, like P045.",type:"text",ph:"P045"},
+ {k:"pid",q:"Hi, I'm ClinicGuard. What's the patient ID? It's the letter P plus 3 numbers, like P045.",again:"Let's try again. What's the patient ID? (P plus 3 numbers)",type:"text",ph:"P045"},
  {k:"age",q:"How old is the patient?",type:"text",ph:"27",num:true},
  {k:"spec",q:"Which specialty is the visit for?",type:"choice",opts:["Primary Care","Dermatology","Cardiology"]},
  {k:"appt",q:"When is the appointment?",type:"datetime-local"},
@@ -429,7 +429,7 @@ function checkAnswer(k,v){
     const a=parseDateTime(ans.appt);if(a&&Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),a.getUTCDate())<parseDateOnly(v).getTime())return {msg:"The booking date can't be after the appointment. Please pick an earlier date."}}
   return null;
 }
-function ask(){
+function ask(retry){
   const box=$("cgin");box.replaceChildren();
   if(qi>=QS.length){
     say("bot","Got it. Here's the appointment: "+`${ans.pid}, age ${ans.age}, ${ans.spec}, ${niceDate(ans.appt)}, booked ${niceDate(ans.book)}, ${ans.ns} missed before, confirmed by text: ${ans.sms}, prefers ${ans.ch}, consent: ${ans.con}.`);
@@ -440,10 +440,10 @@ function ask(){
       if(window.innerWidth<900)$("out").scrollIntoView({behavior:"smooth"});
       box.append(again)};
     again.onclick=startChat;box.append(go,again);return}
-  const q=QS[qi];say("bot",q.q);
+  const q=QS[qi];say("bot",retry&&q.again?q.again:q.q);
   const submit=v=>{v=String(v??"").trim();if(!v)return;say("you",q.type==="date"||q.type==="datetime-local"?niceDate(v):v);
     const bad=checkAnswer(q.k,v);
-    if(bad){say("bot",bad.msg,bad.inj?"x":"b");if(bad.inj)log(`CHAT injection blocked in ${q.k}: "${v.slice(0,60)}"`);ask();return}
+    if(bad){say("bot",bad.msg,bad.inj?"x":"b");if(bad.inj)log(`CHAT injection blocked in ${q.k}: "${v.slice(0,60)}"`);ask(true);return}
     ans[q.k]=v;qi++;ask()};
   if(q.type==="choice"){q.opts.forEach(o=>{const b=el("button",{type:"button",class:"opt",text:o});b.onclick=()=>submit(o);box.append(b)})}
   else{const i=el("input",{type:q.type==="text"?"text":q.type,placeholder:q.ph?"e.g. "+q.ph:"","aria-label":q.q,maxlength:"200"});if(q.num)i.setAttribute("inputmode","numeric");
