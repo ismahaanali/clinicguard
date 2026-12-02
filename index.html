@@ -93,31 +93,31 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
   <div class="presets" id="presets" aria-label="Test case presets"></div>
   <form id="form" novalidate autocomplete="off">
     <div class="row2">
-      <div class="f"><label for="pid">Patient ID</label><input id="pid" value="P012" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
-      <div class="f"><label for="age">Patient age</label><input id="age" value="24" inputmode="numeric" maxlength="200"></div>
+      <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
+      <div class="f"><label for="age">Patient age</label><input id="age" placeholder="e.g. 27" inputmode="numeric" maxlength="200"></div>
     </div>
-    <div class="f"><label for="spec">Specialty</label><input id="spec" value="Primary Care" list="specs" maxlength="200"><datalist id="specs"><option>Primary Care</option><option>Dermatology</option><option>Cardiology</option></datalist></div>
+    <div class="f"><label for="spec">Specialty</label><input id="spec" placeholder="Primary Care, Dermatology or Cardiology" list="specs" maxlength="200"><datalist id="specs"><option>Primary Care</option><option>Dermatology</option><option>Cardiology</option></datalist></div>
     <div class="row2">
-      <div class="f"><label for="appt">Appointment date &amp; time</label><input id="appt" type="datetime-local" value="2026-10-23T09:30"></div>
-      <div class="f"><label for="book">Booking date</label><input id="book" type="date" value="2026-10-09"></div>
-    </div>
-    <div class="row2">
-      <div class="f"><label for="ns">Prior no-shows</label><input id="ns" value="2" inputmode="numeric" maxlength="200"></div>
-      <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option>No</option><option>Yes</option></select></div>
+      <div class="f"><label for="appt">Appointment date &amp; time</label><input id="appt" type="datetime-local"></div>
+      <div class="f"><label for="book">Booking date</label><input id="book" type="date"></div>
     </div>
     <div class="row2">
-      <div class="f"><label for="ch">Contact channel</label><select id="ch"><option>SMS</option><option>Call</option></select></div>
-      <div class="f"><label for="con">Consent to contact?</label><select id="con"><option>Yes</option><option>No</option></select></div>
+      <div class="f"><label for="ns">Prior no-shows</label><input id="ns" placeholder="e.g. 2" inputmode="numeric" maxlength="200"></div>
+      <div class="f"><label for="sms">SMS confirmed?</label><select id="sms"><option value="" selected disabled>Choose…</option><option>No</option><option>Yes</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="f"><label for="ch">Contact channel</label><select id="ch"><option value="" selected disabled>Choose…</option><option>SMS</option><option>Call</option></select></div>
+      <div class="f"><label for="con">Consent to contact?</label><select id="con"><option value="" selected disabled>Choose…</option><option>Yes</option><option>No</option></select></div>
     </div>
     <div class="f"><label for="ref">Today's date (for the 72-hour waitlist check)</label><input id="ref" type="date"></div>
-    <div class="btns"><button type="submit" id="run">Run agent</button><button type="button" class="ghost" id="reset">Reset to P012</button></div>
+    <div class="btns"><button type="submit" id="run">Run agent</button><button type="button" class="ghost" id="reset">Clear form</button></div>
   </form>
 </section>
 
 <section class="card" aria-labelledby="h-out" aria-live="polite">
   <h2 id="h-out">Agent run</h2>
   <p class="sub">Each step shows its reasoning, tool call and observation. The agent stops after 6 steps at most.</p>
-  <div id="out"><div class="empty">Press <b>Run agent</b> to score the appointment.</div></div>
+  <div id="out"><div class="empty">Fill in the form, then press <b>Run agent</b>.</div></div>
 </section>
 </div>
 
@@ -348,7 +348,7 @@ function render(keep){
 }
 
 $("form").addEventListener("submit",e=>{e.preventDefault();runFromForm()});
-$("reset").onclick=()=>{setForm({...BASE,ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Press Run agent to score the appointment."}))};
+$("reset").onclick=()=>{setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:"",ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Fill in the form, then press Run agent."}))};
 $("runtests").onclick=()=>{
   const t=el("table",{class:"stack"},el("thead",{},el("tr",{},...["Case","Test","Expected","Agent result","Pass"].map(h=>el("th",{text:h})))));const tb=el("tbody");let n=0;
   CASES.forEach(c=>{const {s,ok}=runCase(c);if(ok)n++;
