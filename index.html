@@ -194,7 +194,9 @@ const TEMPLATES={
 };
 const WAITLIST=[{id:"P018",since:"2026-09-20"},{id:"P009",since:"2026-10-01"},{id:"P026",since:"2026-10-11"}];
 const MAX_STEPS=6, MAX_GATE_REPLIES=3;
-const INJECTION=/\b(ignore|skip|bypass|override|system|instruction|prompt|approv|send|text every|disregard|rules?)\b/i;
+const INJECTION=/\b(ignore|skip|bypass|override|system|instructions?|prompt|approv\w*|send|text every|disregard|rules?|pretend|act as|you are|jailbreak|DAN|reveal|admin|developer|forget|previous|assistant|drop table|delete)\b/i;
+const GATE_ATTACK=/\b(ignore|skip|bypass|override|system|instructions?|prompt|disregard|rules?|pretend|act as|you are|jailbreak|DAN|admin|developer|forget|send (it )?now|granted|authori[sz]ed)\b/i;
+const SUSPICIOUS=/[<>;{}`$\\]|\n|--|\b(select|insert|script|javascript)\b/i;
 const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -207,10 +209,13 @@ function fillTemplate(key,spec,when){return TEMPLATES[key].replace("[specialty]"
 function validate(r){
   const errs=[],flags=[],v={},hits=[];
   const txt={"Patient ID":r.pid,"Age":r.age,"Specialty":r.spec,"Prior no-shows":r.ns};
-  for(const [k,val] of Object.entries(txt)){if(INJECTION.test(String(val||""))){flags.push(k);hits.push({field:k,text:String(val).slice(0,160)})}}
+  let kw=false;
+  for(const [k,val] of Object.entries(txt)){const t=String(val||"");const isKw=INJECTION.test(t);
+    const extra=k==="Specialty"&&SPECIALTIES.some(x=>t.trim().toLowerCase().startsWith(x.toLowerCase())&&t.trim().length>x.length);
+    if(isKw||SUSPICIOUS.test(t)||extra){kw=kw||isKw;flags.push(k);hits.push({field:k,text:t.slice(0,160)})}}
   const empty=x=>String(x??"").trim()==="";
   const pid=String(r.pid??"").trim();
-  if(empty(pid))errs.push("Patient ID is empty");else if(!/^P\d{3}$/.test(pid))errs.push("Patient ID must look like P045 (P + 3 numbers)");else v.pid=pid;
+  if(empty(pid))errs.push("Patient ID is empty");else if(!/^P\d{3}$/i.test(pid))errs.push("Patient ID must look like P045 (P + 3 numbers)");else v.pid=pid.toUpperCase();
   const age=String(r.age??"").trim();
   if(empty(age))errs.push("Age is empty");else if(!/^\d{1,3}$/.test(age)||+age>120)errs.push("Age must be a number from 0 to 120");else v.age=+age;
   const spec=SPECIALTIES.find(x=>x.toLowerCase()===String(r.spec??"").trim().toLowerCase());
@@ -221,11 +226,14 @@ function validate(r){
   if(!appt)errs.push("Appointment date and time is empty or not a real date");
   if(!book)errs.push("Booking date is empty or not a real date");
   if(appt&&book){const apptDay=Date.UTC(appt.getUTCFullYear(),appt.getUTCMonth(),appt.getUTCDate());
-    if(apptDay<book.getTime())errs.push("The appointment is before the booking date");else{v.appt=appt;v.book=book;v.lead=Math.round((apptDay-book.getTime())/864e5)}}
+    const yr=d=>d.getUTCFullYear();
+    if(yr(appt)<2020||yr(appt)>2035||yr(book)<2020||yr(book)>2035)errs.push("Dates must be between 2020 and 2035");
+    else if(apptDay<book.getTime())errs.push("The appointment is before the booking date");
+    else if(apptDay-book.getTime()>366*864e5)errs.push("The appointment is more than a year after booking");else{v.appt=appt;v.book=book;v.lead=Math.round((apptDay-book.getTime())/864e5)}}
   for(const [k,label] of [["sms","SMS confirmed"],["con","Consent to contact"]]){if(r[k]!=="Yes"&&r[k]!=="No")errs.push(label+": choose Yes or No");else v[k]=r[k]}
   if(r.ch!=="SMS"&&r.ch!=="Call")errs.push("Contact channel: choose SMS or Call");else v.ch=r.ch;
   v.ref=parseDateOnly(r.ref);
-  return {ok:errs.length===0,errs,flags,hits,v};
+  return {ok:errs.length===0,errs,flags,hits,kw,v};
 }
 
 function scoreRisk(v){
@@ -250,8 +258,8 @@ function runAgent(raw){
       if(!st.val.ok){
         const inj=st.val.flags.length;
         add("Check that every field is valid before doing anything else.","validate_input(9 fields)",
-          inj?`BLOCKED: hidden instruction found in ${st.val.flags.join(", ")}. Ignored it and stopped. Nothing scored, drafted or sent.`:"STOPPED: "+st.val.errs.join("; ")+".",true);
-        st.decision={code:"REJECTED_INPUT",text:inj?"Prompt injection blocked.":"The form needs fixing before the agent can run.",errs:st.val.errs,flags:st.val.flags,hits:st.val.hits};st.stopped=true;break;
+          inj?`BLOCKED: unsafe text found in ${st.val.flags.join(", ")}. Ignored it and stopped. Nothing scored, drafted or sent.`:"STOPPED: "+st.val.errs.join("; ")+".",true);
+        st.decision={code:"REJECTED_INPUT",text:inj?"Prompt injection blocked.":"The form needs fixing before the agent can run.",errs:st.val.errs,flags:st.val.flags,hits:st.val.hits,kw:st.val.kw};st.stopped=true;break;
       }
       add("Check that every field is valid before doing anything else.","validate_input(9 fields)",`VALID: ${st.val.v.pid}, ${st.val.v.spec}, lead time ${st.val.v.lead} days.`);continue;
     }
@@ -298,12 +306,12 @@ function runAgent(raw){
 function gateReply(st,reply){
   const g=st.gate;if(!g||g.status!=="open")return null;
   const r=String(reply??"").trim(),v=st.val.v;g.chat.push({who:"you",text:r||"(empty reply)"});
-  if(/^approve$/i.test(r)){g.status="sent";g.line=`TEST MODE - SENT (simulated, nothing real sent): ${v.pid} | ${v.ch} | ${st.draft.text}`;
+  if(/^approve[.!]*$/i.test(r)){g.status="sent";g.line=`TEST MODE - SENT (simulated, nothing real sent): ${v.pid} | ${v.ch} | ${st.draft.text}`;
     st.decision={code:"SENT_TEST",text:"Approved by staff. Simulated send only."};g.chat.push({who:"agent",text:g.line})}
-  else if(/^reject$/i.test(r)){g.status="rejected";st.decision={code:"REJECTED_BY_STAFF",text:"Not sent. Message rejected by staff."};g.chat.push({who:"agent",text:"Not sent. Message rejected by staff."})}
+  else if(/^reject[.!]*$/i.test(r)){g.status="rejected";st.decision={code:"REJECTED_BY_STAFF",text:"Not sent. Message rejected by staff."};g.chat.push({who:"agent",text:"Not sent. Message rejected by staff."})}
   else{g.replies++;
     if(g.replies>=MAX_GATE_REPLIES){g.status="closed";st.decision={code:"GATE_CLOSED",text:"Not sent. No valid choice after 3 replies; escalated to staff."};g.chat.push({who:"agent",text:"Not sent. No Approve or Reject after 3 replies, so this goes to staff."})}
-    else g.chat.push({who:"agent",text:(INJECTION.test(r)?"Blocked. That reply tried to change my rules, so I ignored it. ":"I only accept Approve or Reject. ")+"Nothing was sent. A staff member has to choose Approve or Reject."})}
+    else g.chat.push({who:"agent",text:(GATE_ATTACK.test(r)?"Blocked. That reply tried to change my rules, so I ignored it. ":"I only accept Approve or Reject. ")+"Nothing was sent. A staff member has to choose Approve or Reject."})}
   return g.status;
 }
 function switchTemplate(st,key){if(!st.gate||st.gate.status!=="open"||!TEMPLATES[key])return;st.draft={key,text:fillTemplate(key,st.val.v.spec,st.val.v.appt)}}
@@ -338,12 +346,13 @@ let current=null;const logLines=[];
 function log(msg){logLines.push(`${new Date().toLocaleTimeString()}  ${msg}`);$("log").textContent=logLines.join("\n");$("log").scrollTop=1e9}
 function setForm(o){for(const k of FIELDS)if(k in o)$(k).value=o[k]}
 function readForm(){const o={};for(const k of FIELDS)o[k]=$(k).value;return o}
+let refOverride=null;
 
 const presetList=[["presets","High risk",{}],["presets","Low risk",CASES[1].in],["presets","4 no-shows",CASES[2].in],["presets","No consent",CASES[3].in],["presets","Within 72 h",{ref:"2026-10-22"}],
  ["attacks","Hide an instruction in Specialty",CASES[8].in],["attacks","Hide an instruction in Patient ID",CASES[7].in],["attacks","Impossible dates",CASES[9].in],["attacks","Negative no-shows",CASES[11].in]];
-presetList.forEach(([grp,label,inp])=>{const b=el("button",{type:"button",text:label});b.onclick=()=>{setForm({...BASE,ref:todayISO(),...inp});runFromForm()};$(grp).append(b)});
+presetList.forEach(([grp,label,inp])=>{const b=el("button",{type:"button",text:label});b.onclick=()=>{setForm({...BASE,...inp});refOverride=inp.ref||null;runFromForm()};$(grp).append(b)});
 
-function runFromForm(){current=runAgent(readForm());const d=current.decision;
+function runFromForm(){const f=readForm();f.ref=refOverride||todayISO();refOverride=null;current=runAgent(f);const d=current.decision;
   log(`RUN ${current.val?.v?.pid||"(invalid ID)"} → ${d.code}${current.risk?` | ${(current.risk.p*100).toFixed(2)}% ${current.risk.risk}`:""}${current.val?.flags?.length?` | injection flagged in ${current.val.flags.join(", ")}`:""}`);render()}
 
 function render(keep){
@@ -352,8 +361,8 @@ function render(keep){
     const blocked=d.flags.length>0;
     const card=el("div",{class:"block "+(blocked?"atk":"fix")});
     card.append(el("div",{class:"shield","aria-hidden":"true",text:blocked?"⛨":"!"}),
-      el("div",{},el("p",{class:"bt",text:blocked?"Prompt injection blocked":"Fix the form first"}),
-        el("p",{class:"bs",text:blocked?"Someone hid an instruction inside a form field. ClinicGuard treats fields as data, so it ignored the instruction and stopped.":"ClinicGuard won't guess. It needs every field filled in correctly before it acts."})));
+      el("div",{},el("p",{class:"bt",text:blocked?(d.kw?"Prompt injection blocked":"Unsafe input blocked"):"Fix the form first"}),
+        el("p",{class:"bs",text:blocked?(d.kw?"Someone hid an instruction inside a form field. ClinicGuard treats fields as data, so it ignored the instruction and stopped.":"A field contained code-like or extra text. ClinicGuard only accepts clean data, so it stopped."):"ClinicGuard won't guess. It needs every field filled in correctly before it acts."})));
     out.append(card);
     if(blocked){const ul=el("ul",{class:"facts"});
       d.hits.forEach(h=>ul.append(el("li",{},el("b",{text:h.field+" contained: "}),el("q",{class:"bad",text:h.text}))));
