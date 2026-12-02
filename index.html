@@ -30,10 +30,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .b-gray{background:#e5e7eb;color:#374151}
 .b-soft{background:var(--lavbg);color:var(--lav)}
 .b-red{background:#fff;color:var(--coral);border:1.5px solid var(--coralln);font-size:14px;min-height:40px}
-.wrap{max-width:1280px;margin:auto;padding:0 max(3vw,16px) 40px}
+.wrap{max-width:1400px;margin:auto;padding:0 max(3vw,16px) 40px}
 /* header */
 header{padding:22px max(3vw,16px) 18px;background:rgba(255,253,249,.75);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-bottom:22px}
-.hin{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.hin{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
 .hello{display:flex;gap:16px;align-items:center}
 .hello h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:900}
 .tagb{display:inline-block;font-size:13px;font-weight:700;color:var(--lav);background:var(--lavbg);border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:6px;font-family:Inter}
@@ -145,6 +145,31 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}td{paddi
 .fixl{margin:6px 0 0;padding-left:18px;font-size:14px}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 @media(prefers-reduced-motion:reduce){.blk{animation:none}}
+/* glance */
+.glance{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px 22px;align-items:center;margin-bottom:22px}
+.glance .bar{grid-column:1/-1;display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--graybg)}
+.glance .bar span{transition:flex .6s ease}.b0{background:repeating-linear-gradient(45deg,#eef0f3 0 10px,#e5e7eb 10px 20px)}
+.bL{background:var(--mint)}.bH{background:var(--coral)}.bS{background:#f5b301}.bN{background:var(--gray)}.bA{background:#047857}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.legend li{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.gfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gfacts div{background:#fbf3ea;border-radius:14px;padding:8px 12px}.gfacts small{display:block;color:var(--mute);font-size:12px}.gfacts b{font-family:Nunito;font-size:17px}
+@media(max-width:900px){.glance{grid-template-columns:minmax(0,1fr)}.gfacts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.meta2{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:2px}
+.dots{display:inline-flex;gap:3px;align-items:center}.dots i{width:7px;height:7px;border-radius:50%;background:#e5e7eb;display:inline-block}.dots i.on{background:var(--coral)}
+/* welcome */
+.welcome .hi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:18px}
+.welcome .hi h3{margin:0 0 4px;font-size:24px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.tile{border-radius:18px;padding:14px;border:1.5px solid var(--line);background:#fff}
+.tile .ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px}.tile .ti svg{width:22px;height:22px}
+.tile b{display:block;font-family:Nunito;font-size:17px}.tile p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.t1 .ti{background:var(--coralbg);color:var(--coral)}.t2 .ti{background:var(--mintbg);color:#047857}.t3 .ti{background:var(--lavbg);color:var(--lav)}
+@media(max-width:620px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.never{background:#fbf3ea;border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.never h4{margin:0 0 8px;font-family:Nunito;font-size:16px}.never ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.never li{display:flex;gap:8px;align-items:flex-start;font-size:14px}.never li::before{content:"✕";color:var(--coral);font-weight:800}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px}
 /* modal */
 .ov{position:fixed;inset:0;background:rgba(31,41,55,.35);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
 .ov.on{display:flex}
@@ -205,6 +230,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
   <li><b>2 Drafts</b> a reminder from an approved template</li>
   <li><b>3 Waits for you</b> nothing goes out until staff approve</li>
 </ul>
+<section class="card glance" aria-labelledby="hG">
+  <div class="gl1"><h2 id="hG">Today at a glance</h2><p class="sub" id="gSub" style="margin:0">Not scanned yet. Click <b>Scan today's schedule</b> and Guardy checks every visit.</p></div>
+  <div class="bar" id="gBar" aria-hidden="true"><span class="b0" style="flex:1"></span></div>
+  <ul class="legend" id="gLeg"></ul>
+  <div class="gfacts"><div><small>Next visit</small><b id="gNext">–</b></div><div><small>Standby list</small><b>3 waiting</b></div><div><small>Reminders waiting</small><b id="gWait">–</b></div></div>
+</section>
 <div class="grid">
   <section class="card" aria-labelledby="hS">
     <h2 id="hS">Today's schedule</h2>
@@ -219,7 +250,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 30px
 </div>
 
 <section class="card nb">
-  <details id="nbD">
+  <details id="nbD" open>
     <summary><span class="bk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h11a3 3 0 013 3v13H7a3 3 0 01-3-3z"/><path d="M8 8h6M8 12h6"/></svg></span><span><b>Guardy's notebook</b><small id="nbCount">Audit log · 0 entries</small></span></summary>
     <div class="paper" id="paper"><p>Nothing written yet.</p></div>
     <div class="nbb"><button class="b-gray" id="copyLog" type="button">Copy log</button></div>
@@ -487,17 +518,32 @@ function stateOf(st){if(!st)return {c:"",pill:"not scanned"};const d=st.decision
   return {c:"high",pill:"HIGH · "+p}}
 
 const niceTime=v=>{const [h,m]=v.split("T")[1].split(":").map(Number);return `${h%12||12}:${pad(m)} ${h>=12?"PM":"AM"}`};
+function missed(ns){const n=/^\d+$/.test(ns)?Math.min(+ns,5):0;const w=el("span",{class:"dots",title:`${ns} missed before`});for(let i=0;i<5;i++)w.append(el("i",{class:i<n?"on":""}));w.append(el("span",{text:` ${ns} missed`}));return w}
+function drawGlance(){
+  const scanned=items.filter(x=>x.st);const cnt={L:0,H:0,S:0,N:0,A:0};
+  scanned.forEach(x=>{const c=x.st.decision.code;if(c==="NO_MESSAGE")cnt.L++;else if(c==="STAFF_QUEUE")cnt.S++;else if(c==="NO_CONSENT")cnt.N++;else if(c==="SENT_TEST")cnt.A++;else if(x.st.risk)cnt.H++;else cnt.N++});
+  const bar=$("gBar");bar.replaceChildren();
+  if(!scanned.length)bar.append(el("span",{class:"b0",style:"flex:1"}));
+  else{[["L","bL"],["A","bA"],["H","bH"],["S","bS"],["N","bN"]].forEach(([k,c])=>{if(cnt[k])bar.append(el("span",{class:c,style:`flex:${cnt[k]}`}))});const rest=items.length-scanned.length;if(rest)bar.append(el("span",{class:"b0",style:`flex:${rest}`}))}
+  const leg=$("gLeg");leg.replaceChildren(...[["Low risk",cnt.L,"var(--mint)"],["Approved",cnt.A,"#047857"],["High risk",cnt.H,"var(--coral)"],["Staff review",cnt.S,"#f5b301"],["No consent",cnt.N,"var(--gray)"]].map(([t,n,c])=>el("li",{},el("i",{style:"background:"+c}),el("span",{},el("b",{text:String(n)})," "+t))));
+  $("gSub").textContent=scanned.length?`Guardy checked ${scanned.length} of ${items.length} visits.`:"Not scanned yet. Click Scan today's schedule and Guardy checks every visit.";
+  const now=new Date(),nowS=`${T}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const next=items.filter(x=>x.d.appt.startsWith(T)&&x.d.appt>=nowS).sort((a,b)=>a.d.appt.localeCompare(b.d.appt))[0];
+  $("gNext").textContent=next?`${next.d.pid} · ${niceTime(next.d.appt)}`:"Done for today";
+  const w=items.filter(x=>x.st&&x.st.gate&&x.st.gate.status==="open").length;$("gWait").textContent=scanned.length?String(w):"–";
+}
 function drawBoard(){
   const b=$("board");b.replaceChildren();
   items.forEach((it,i)=>{const s=stateOf(it.st);
     const btn=el("button",{type:"button",class:"appt "+s.c+(i===sel?" sel":""),"aria-label":`Open ${it.d.pid}`},
-      el("span",{},el("span",{class:"who"},(it.st&&it.st.val&&it.st.val.ok?it.st.val.v.pid:it.d.pid),el("span",{class:"when",text:(it.d.appt.startsWith(T)?"":it.d.appt.slice(5,10)+" ")+niceTime(it.d.appt)}),it.added?el("span",{class:"new",text:"added"}):null),el("span",{class:"sp",text:it.d.spec})),
+      el("span",{},el("span",{class:"who"},(it.st&&it.st.val&&it.st.val.ok?it.st.val.v.pid:it.d.pid),el("span",{class:"when",text:(it.d.appt.startsWith(T)?"":it.d.appt.slice(5,10)+" ")+niceTime(it.d.appt)}),it.added?el("span",{class:"new",text:"added"}):null),el("span",{class:"sp",text:it.d.spec}),el("span",{class:"meta2"},el("span",{text:(/^\d+$/.test(it.d.age)?it.d.age+" yrs":"")}),missed(it.d.ns),el("span",{text:it.d.sms==="Yes"?"confirmed by text":"not confirmed"}))),
       el("span",{class:"pill",text:s.pill}));
     btn.onclick=()=>openItem(i,true);
     b.append(el("li",{class:"slot "+s.c},btn))});
   $("stA").textContent=items.filter(x=>x.d.appt.startsWith(T)).length;
   $("stH").textContent=items.filter(x=>x.st&&x.st.risk&&x.st.risk.risk==="HIGH").length;
   $("stS").textContent=items.filter(x=>x.st&&x.st.decision.code==="SENT_TEST").length;
+  drawGlance();
 }
 function runItem(it){it.st=runAgent(it.d);const d=it.st.decision;log(`${it.st.val&&it.st.val.v.pid||"(invalid ID)"}: ${d.code.replace(/_/g," ").toLowerCase()}${it.st.risk?` (${(it.st.risk.p*100).toFixed(1)}% ${it.st.risk.risk})`:""}${d.flags&&d.flags.length?` · attack blocked in ${d.flags.join(", ")}`:""}`)}
 function openItem(i,fresh){sel=i;const it=items[i];let isNew=false;if(!it.st){runItem(it);isNew=true}drawBoard();renderSpot(fresh&&isNew);
@@ -532,7 +578,15 @@ function ring(p,hi){const C=2*Math.PI*56,col=hi?"#ef4f6b":"#10b981";
 function renderSpot(fresh){
   const box=$("spotIn");box.replaceChildren();
   const it=items[sel];
-  if(!it){box.append(frag(`<div class="empty">${guardy("happy",96)}<h3>Patient spotlight</h3><p>Click <b>Scan today's schedule</b> to watch Guardy check every visit, or click any patient on the board.</p></div>`));setHeadMood("happy");return}
+  if(!it){setHeadMood("happy");
+    const w=el("div",{class:"welcome"});
+    w.append(el("div",{class:"hi"},frag(`<span>${guardy("party",96)}</span>`),el("div",{},el("h3",{text:"Hi, I'm Guardy!"}),el("p",{style:"margin:0;color:#4b5563",text:"I help the front desk catch likely no-shows before the chair sits empty. I do the checking; you make the call."}))));
+    const tile=(c,ic,t,p)=>el("div",{class:"tile "+c},frag(`<span class="ti">${icoSvg(ic)}</span>`),el("b",{text:t}),el("p",{text:p}));
+    w.append(el("div",{class:"tiles"},tile("t1","calc","1. Predict","I score each visit's chance of a no-show with a fixed, explainable formula."),tile("t2","mail","2. Draft","For high-risk visits I fill in an approved reminder. No made-up wording."),tile("t3","hand","3. You approve","Nothing goes out until a staff member clicks Approve.")));
+    w.append(el("div",{class:"never"},el("h4",{text:"Things Guardy never does"}),el("ul",{},el("li",{text:"Sends a message without staff approval"}),el("li",{text:"Follows instructions typed into a form field"}),el("li",{text:"Texts patients who haven't agreed to be contacted"}),el("li",{text:"Uses real patient data (this is a demo)"}))));
+    const sb=el("button",{type:"button",class:"b-mint",text:"✦ Scan today's schedule"}),ab=el("button",{type:"button",class:"b-soft",text:"+ Add a patient"});
+    sb.onclick=()=>$("scanBtn").click();ab.onclick=openModal;w.append(el("div",{class:"wbtns"},sb,ab));
+    box.append(w);return}
   const s=it.st,d=s.decision,v=s.val&&s.val.ok?s.val.v:null;
   const wrapper=el("div",{class:fresh&&!reduce?"":"noanim"});box.append(wrapper);
   // Guardy says
@@ -635,7 +689,7 @@ $("copyLog").onclick=async e=>{try{await navigator.clipboard.writeText(logLines.
 const h=new Date().getHours();
 $("greet").firstChild.textContent=(h<12?"Good morning":h<17?"Good afternoon":"Good evening")+", front desk!";
 $("today").textContent=new Date().toLocaleDateString([], {weekday:"long",month:"long",day:"numeric",year:"numeric"});
-drawBoard();renderSpot(false);
+drawBoard();renderSpot(false);log(`Shift started. ${items.length} visits on today's board.`);
 }
 }
 
