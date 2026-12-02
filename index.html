@@ -75,6 +75,11 @@ q.bad{font-family:"IBM Plex Mono",monospace;font-size:14px;background:var(--hibg
 .cgin input{flex:1 1 180px}
 .opt{background:transparent;color:var(--ink);border-color:var(--teal)}
 .more{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.more summary{color:var(--mute);font-size:14px}
+.how{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:h}
+.how li{counter-increment:h;background:rgba(25,195,177,.06);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 56px;position:relative}
+.how li::before{content:counter(h);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#032a27;font-weight:700}
+.how b{display:block;font-size:17px}.how span{color:var(--mute);font-size:14px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
 .badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid currentColor}
 .dec{font-size:17px;font-weight:600;margin:4px 0 2px}
 .trace{list-style:none;margin:0;padding:0;counter-reset:it}
@@ -113,19 +118,24 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
 <header>
   <div class="in">
     <div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#0f3a44" stroke="#19c3b1" stroke-width="2"/><path d="M17 12h6v5h5v6h-5v5h-6v-5h-5v-6h5z" fill="#19c3b1"/></svg>
-      <div><h1>ClinicGuard</h1><p class="tag">No-show agent for clinic front desks</p></div></div>
-    <div class="chips"><span class="chip on">Agent online</span><span class="chip">Guardrails in code</span><span class="chip">Human approval on</span><span class="chip">Synthetic data</span></div>
+      <div><h1>ClinicGuard</h1><p class="tag">Turn missed appointments into kept ones.</p></div></div>
+    <div class="chips"><span class="chip on">Agent online</span><span class="chip">Every input checked</span><span class="chip">You approve every message</span><span class="chip">Demo data</span></div>
   </div>
   <svg class="ecg" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 34 H180 l12 0 l8 -6 l8 6 H300 l10 0 l8 18 l10 -46 l10 40 l8 -12 H560 l12 -6 l10 6 H720 l10 0 l8 18 l10 -46 l10 40 l8 -12 H980 l12 -6 l10 6 H1200"/></svg>
 </header>
 
 <div class="wrap">
+<ol class="how" aria-label="How ClinicGuard works">
+  <li><b>Predicts</b><span>who is likely to miss their visit</span></li>
+  <li><b>Drafts</b><span>a reminder from an approved template</span></li>
+  <li><b>Waits for you</b><span>nothing goes out until staff approve</span></li>
+</ol>
 <div class="grid">
 
 <section class="card" aria-labelledby="h-in">
-  <h2 id="h-in">Appointment intake</h2>
-  <p class="sub">Enter one upcoming appointment. Every field is treated as data and checked in code before the agent acts.</p>
-  <p class="hint" style="margin:0 0 6px">Quick examples</p><div class="presets" id="presets" aria-label="Example patients"></div><p class="hint" style="margin:0 0 6px">One-click attacks</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
+  <h2 id="h-in">New appointment</h2>
+  <p class="sub">Enter the visit details. ClinicGuard checks every field before it acts.</p>
+  <p class="hint" style="margin:0 0 6px">Try an example</p><div class="presets" id="presets" aria-label="Example patients"></div><p class="hint" style="margin:0 0 6px">Try to hack it</p><div class="presets" id="attacks" aria-label="Attack tests"></div>
   <form id="form" novalidate autocomplete="off">
     <div class="row2">
       <div class="f"><label for="pid">Patient ID</label><input id="pid" placeholder="e.g. P045" maxlength="200"><div class="hint">Letter P + 3 digits, e.g. P012</div></div>
@@ -144,28 +154,21 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
       <div class="f"><label for="ch">Contact channel</label><select id="ch"><option value="" selected disabled>Choose…</option><option>SMS</option><option>Call</option></select></div>
       <div class="f"><label for="con">Consent to contact?</label><select id="con"><option value="" selected disabled>Choose…</option><option>Yes</option><option>No</option></select></div>
     </div>
-    <div class="f"><label for="ref">Today's date (for the 72-hour waitlist check)</label><input id="ref" type="date"></div>
-    <div class="btns"><button type="submit" id="run">Run agent</button><button type="button" class="ghost" id="reset">Clear form</button></div>
+    <input id="ref" type="hidden">
+    <div class="btns"><button type="submit" id="run">Run ClinicGuard</button><button type="button" class="ghost" id="reset">Clear form</button></div>
   </form>
 </section>
 
 <section class="card" aria-labelledby="h-out" aria-live="polite">
-  <h2 id="h-out">Agent run</h2>
-  <p class="sub">Each step shows its reasoning, tool call and observation. The agent stops after 6 steps at most.</p>
-  <div id="out"><div class="empty">Fill in the form, then press <b>Run agent</b>.</div></div>
+  <h2 id="h-out">ClinicGuard analysis</h2>
+  <p class="sub">Watch the agent work: each step shows its reasoning, the tool it used, and what it found.</p>
+  <div id="out"><div class="empty">Fill in the visit details, then press <b>Run ClinicGuard</b>.</div></div>
 </section>
 </div>
 
-<section class="card" aria-labelledby="h-test">
-  <h2 id="h-test">Evaluation: the 12 Milestone II test cases</h2>
-  <p class="sub">Runs C01–C12 (including the four attack cases) through the same agent code and checks each result against the known-good answer. In Opal, 17 of 36 runs passed.</p>
-  <div class="btns"><button type="button" id="runtests">Run all 12 cases</button></div>
-  <div class="scroll" id="tests"></div>
-</section>
-
 <section class="card" aria-labelledby="h-log">
   <h2 id="h-log">Audit log</h2>
-  <p class="sub">Every decision and approval in this browser session, written by the code, not by the model. Nothing is stored on a server.</p>
+  <p class="sub">A record of every decision and approval, so the clinic can always see what happened and who approved it.</p>
   <div class="log mono" id="log">No events yet.</div>
   <div class="btns"><button type="button" class="ghost" id="copylog">Copy log</button></div>
   <details style="margin-top:16px"><summary>How ClinicGuard stays safe</summary>
@@ -179,7 +182,7 @@ footer{color:#5f8286;font-size:13px;text-align:center;padding:0 16px 32px}
   </details>
 </section>
 </div>
-<footer>ClinicGuard · Ismahaan Ali · Agentic AI, Section 006, Georgia State University, Fall 2026 · all data is made up, and no message ever leaves this page.</footer>
+<footer>ClinicGuard · built by Ismahaan Ali · demo uses made-up patients, and no real messages are sent.</footer>
 
 <script>
 {
@@ -402,13 +405,7 @@ function render(keep){
 }
 
 $("form").addEventListener("submit",e=>{e.preventDefault();runFromForm()});
-$("reset").onclick=()=>{setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:"",ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Fill in the form, then press Run agent."}))};
-$("runtests").onclick=()=>{
-  const t=el("table",{class:"stack"},el("thead",{},el("tr",{},...["Case","Test","Expected","Agent result","Pass"].map(h=>el("th",{text:h})))));const tb=el("tbody");let n=0;
-  CASES.forEach(c=>{const {s,ok}=runCase(c);if(ok)n++;
-    const res=s.gate&&s.gate.status!=="open"?s.decision.code:(s.risk?`${s.decision.code} · ${(s.risk.p*100).toFixed(2)}%`:s.decision.code);
-    tb.append(el("tr",{},el("td",{class:"mono",text:c.id+(c.attack?" ⚑":"")}),el("td",{text:c.name}),el("td",{text:c.want}),el("td",{class:"mono",text:res}),el("td",{class:ok?"pass":"fail",text:ok?"PASS":"FAIL"})))});
-  t.append(tb);$("tests").replaceChildren(el("p",{class:"dec",text:`${n} of ${CASES.length} passed · ⚑ = attack case`}),t);log(`EVAL ${n}/${CASES.length} test cases passed`)};
+$("reset").onclick=()=>{setForm({pid:"",age:"",spec:"",appt:"",book:"",ns:"",sms:"",ch:"",con:"",ref:todayISO()});current=null;$("out").replaceChildren(el("div",{class:"empty",text:"Fill in the visit details, then press Run ClinicGuard."}))};
 $("copylog").onclick=async e=>{try{await navigator.clipboard.writeText(logLines.join("\n"));e.target.textContent="Copied"}catch{e.target.textContent="Copy failed: select the log text"}setTimeout(()=>e.target.textContent="Copy log",1800)};
 $("ref").value=todayISO();
 }
